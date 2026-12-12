@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><title>Kafe boshqaruvi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://brkvpjtqoodqaslqsrcd.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://brkvpjtqoodqaslqsrcd.supabase.co">
+<meta name="theme-color" content="#b5541c">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kafe">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#2a2420;--mu:#7a6f66;--ac:#b5541c;--acx:#fff;--bd:#e6dfd5;--ok:#2e7d4f;--wn:#c98a00}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1815;--card:#26221e;--tx:#f1ebe3;--mu:#a09488;--ac:#e0763a;--acx:#1b1815;--bd:#3a342d;--ok:#5fc287;--wn:#e8b23a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:14px}h1{font-size:18px;margin:0 0 10px}h2{font-size:15px;margin:18px 0 8px}
+.roles{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.roles button,.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer;white-space:nowrap}
+.roles button.on,.b.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}.b.s{padding:6px 10px;font-size:13px}.b[disabled]{opacity:.4}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.t{cursor:pointer;text-align:center}.t.busy{border-color:var(--wn)}.t.sel{outline:2px solid var(--ac)}
+.mu{color:var(--mu);font-size:13px}.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}.r+.r{border-top:1px solid var(--bd)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}.new{color:var(--wn)}.cooking{color:var(--ac)}.ready,.served{color:var(--ok)}
+.q{display:flex;align-items:center;gap:8px}.q .m{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.k{font-size:24px;font-weight:600}.off{opacity:.5;text-decoration:line-through}.sp{display:flex;gap:6px}.f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.in{width:78px;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}.in.w{width:150px}select.in{width:auto}
+.err{color:var(--ac);min-height:22px}
+.inst{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:10px}
+.in.nm{width:160px}
+.dr-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+.dr{position:fixed;top:0;bottom:0;left:0;width:270px;max-width:82vw;background:var(--card);border-right:1px solid var(--bd);z-index:51;padding:calc(env(safe-area-inset-top) + 14px) 12px 14px;overflow:auto;box-shadow:4px 0 18px rgba(0,0,0,.18)}
+.dr .b{display:block;width:100%;text-align:left;margin:4px 0}
+.dr .sec{font-size:12px;color:var(--mu);margin:14px 4px 4px;text-transform:uppercase;letter-spacing:.04em}
+.rc{background:var(--card);border:1px dashed var(--mu);border-radius:8px;padding:12px;font-variant-numeric:tabular-nums}
+.rc .hd{text-align:center;border-bottom:1px dashed var(--bd);padding-bottom:6px;margin-bottom:6px}
+.rc .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}
+.rc .tt{border-top:1px dashed var(--bd);margin-top:6px;padding-top:6px}
+.sub{padding-left:16px}
+</style></head>
+<body><div class="w"><h1>☕ Kafe boshqaruvi</h1><div id="inst"></div><div class="roles" id="top"></div><div id="v"><p class="mu" style="text-align:center;margin-top:40px">⏳ Yuklanmoqda…</p></div></div><div id="drw"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+const SUPABASE_URL='https://brkvpjtqoodqaslqsrcd.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJya3ZwanRxb29kcWFzbHFzcmNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NTQyNzQsImV4cCI6MjExMjUzMDI3NH0.9YNGpPWyjFufiCbGRn6BtTTxbq5XLg7c1mgNNuEYZiA';
+const configured=!SUPABASE_URL.includes('YOUR-');
+const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const R={admin:'Admin',waiter:'Ofitsiant',chef:'Oshpaz',bar:'Barmen',cashier:'Kassir'};
+const D={halls:[],tables:[],cats:[],items:[],cards:[],set:{service_on:true,service_pct:10,container_price:0},orders:[],oi:[],staff:[]};
+const U={me:null,view:null,drawer:false,table:null,cat:null,cart:{},cont:1,payFor:null,err:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' so’m';
+const num=v=>{const x=parseFloat(String(v).replace(/[\s\u00a0]/g,'').replace(',','.'));return x>0?Math.round(x*1000)/1000:0};
+const lbl={new:'Yangi',cooking:'Tayyorlanmoqda',ready:'Tayyor',served:'Berildi'};
+const cat=id=>D.cats.find(c=>c.id===id)||{dest:'kitchen'};
+const its=o=>o.order_items||D.oi.filter(i=>i.order_id===o.id);
+const tot=o=>its(o).reduce((a,i)=>a+Math.round(i.price*i.qty),0);
+const sfee=o=>D.set.service_on&&!o.is_takeaway?Math.round(tot(o)*D.set.service_pct/100):0;
+const cfee=o=>o.is_takeaway?o.containers*D.set.container_price:0;
+const hallOf=o=>{const t=D.tables.find(t=>t.id===o.table_id);return t?D.halls.find(h=>h.id===t.hall_id):null};
+const rfee=o=>{if(o.is_takeaway)return 0;const h=hallOf(o);return h?Number(h.room_fee||0):0};
+const base=o=>o.paid_at?tot(o)+Number(o.service_fee||0)+Number(o.container_fee||0)+Number(o.room_fee||0):tot(o)+sfee(o)+cfee(o)+rfee(o);
+const grand=o=>base(o)+Number(o.adjust||0);
+const tn=id=>esc((D.tables.find(t=>t.id===id)||{}).name);
+const lab=o=>o.is_takeaway?'Saboy #'+o.id:'Stol '+tn(o.table_id);
+const qt=i=>{const q=String(Number(i.qty)).replace('.',',');return i.unit==='kg'?q+' kg':q+'×'};
+const hm=t=>t?new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+const itemOf=k=>D.items.find(m=>m.id===+String(k).split(':')[0]);
+const UNITS={portion:'porsiya',kg:'kg',drink:'ichimlik (choynak / stakan)'};
+const openOf=t=>D.orders.find(o=>o.table_id===t&&o.status==='open'&&!o.is_takeaway);
+const fail=e=>{const m=e.message||String(e);U.err=/foreign key/i.test(m)?'Bu yozuv boshqa joyda ishlatilmoqda, o’chirib bo’lmaydi':m;draw()};
+let rq=null;
+async function refresh(){if(rq)return rq;rq=loadOrders().then(()=>{if(U.view==='stats')U.stats&&(U.stats.at=0);draw()}).finally(()=>{rq=null});return rq}
+function saveCache(){if(!U.me)return;try{localStorage.setItem('kafe_cache',JSON.stringify({uid:U.me.id,me:U.me,D,t:Date.now()}))}catch(e){}}
+function readCache(uid){try{const c=JSON.parse(localStorage.getItem('kafe_cache')||'null');if(c&&c.uid===uid&&Date.now()-c.t<864e5)return c}catch(e){}return null}
+async function loadCfg(){
+ const g=n=>sb.from(n).select('*').order('id');
+ const [h,t,c,i,k,s,p]=await Promise.all([g('halls'),g('tables'),g('categories'),g('menu_items'),g('cards'),sb.from('settings').select('*').eq('id',1).single(),sb.from('profiles').select('*').order('name')]);
+ const e=[h,t,c,i,k,s,p].find(x=>x.error);if(e)return fail(e.error);
+ D.halls=h.data;D.tables=t.data;D.cats=c.data;D.items=i.data;D.cards=k.data;D.set=s.data;D.staff=p.data;
+}
+async function loadOrders(){
+ const day=new Date();day.setHours(0,0,0,0);
+ const o=await sb.from('orders').select('*,order_items(*)').or('status.eq.open,created_at.gte.'+day.toISOString()+',paid_at.gte.'+day.toISOString()).order('id');
+ if(o.error)return fail(o.error);
+ const oi=[];D.orders=o.data.filter(x=>x.status!=='cancelled').map(({order_items,...x})=>{(order_items||[]).forEach(i=>oi.push(i));return x});
+ D.oi=oi.sort((a,b)=>a.id-b.id);saveCache();
+}
+function live(){
+ let first=true;
+ sb.channel('live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>applyChange('orders',p))
+  .on('postgres_changes',{event:'*',schema:'public',table:'order_items'},p=>applyChange('order_items',p))
+  .subscribe(st=>{if(st==='SUBSCRIBED'){if(!first)refresh();first=false}});
+ setInterval(()=>{if(document.visibilityState==='visible')refresh()},300000);
+}
+async function login(){
+ const l=$('lg').value.trim().toLowerCase();
+ const r=await sb.auth.signInWithPassword({email:l+'@kafe.local',password:$('ps').value});
+ if(r.error){U.err='Login yoki parol noto’g’ri';return draw()}
+ await start();
+}
+async function start(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){U.me=null;draw();sb.functions.invoke('staff',{body:{action:'status'}}).then(st=>{const ns=!!(st.data&&st.data.needsSetup);if(ns!==!!U.setup&&!U.me){U.setup=ns;draw()}});return}
+ const uid=session.user.id,c=readCache(uid);
+ if(c){Object.assign(D,c.D);U.me=c.me;draw()}
+ await Promise.all([loadCfg(),loadOrders()]);
+ const me=D.staff.find(x=>x.id===uid);
+ if(!me||!me.active){await sb.auth.signOut();try{localStorage.removeItem('kafe_cache')}catch(e){}U.err='Hisob faol emas yoki unga rol berilmagan';U.me=null;return draw()}
+ U.me=me;U.err='';saveCache();draw();if(!U.live){U.live=true;live();U.day=new Date().toDateString();
+  setInterval(()=>{const d=new Date().toDateString();if(d!==U.day){U.day=d;U.stats=null;refresh()}},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const d=new Date().toDateString();if(d!==U.day){U.day=d;U.stats=null}refresh()}})}
+}
+async function logout(){U.view=null;try{localStorage.removeItem('kafe_cache')}catch(e){}await sb.auth.signOut();location.reload()}
+async function upd(table,patch,id){const x=(table==='orders'?D.orders:D.oi).find(r=>r.id===id);if(x)Object.assign(x,patch);draw();
+ const r=await sb.from(table).update(patch).eq('id',id);if(r.error){fail(r.error);refresh()}else drawSoon()}
+const st=(id,s)=>upd('order_items',{status:s},id);
+const stepOf=i=>{if(i.unit==='kg')return 0.5;const m=D.items.find(m=>m.name===i.item_name);return m&&m.half?0.5:1};
+function setQty(id,q,both){const i=D.oi.find(x=>x.id===id);if(!i)return;q=Math.round(Number(q)*1000)/1000;if(!(q>0))return delItem(id);upd('order_items',both?{qty:q,ordered_qty:q}:{qty:q},id)}
+async function delItem(id){const i=D.oi.find(x=>x.id===id);if(!i||!confirm('“'+i.item_name+'” chekdan olib tashlansinmi?'))return;
+ D.oi=D.oi.filter(x=>x.id!==id);const left=D.oi.some(x=>x.order_id===i.order_id);if(!left)D.orders=D.orders.filter(o=>o.id!==i.order_id);draw();
+ const r=await sb.from('order_items').delete().eq('id',id);if(r.error){fail(r.error);return refresh()}
+ if(!left){const r2=await sb.from('orders').delete().eq('id',i.order_id);if(r2.error){fail(r2.error);refresh()}}}
+async function cancelOrder(oid){voidOrder(oid)}
+async function voidOrder(oid){
+ const reason=prompt('Chek bekor qilinadi. Sababini yozing (ixtiyoriy):','');if(reason===null)return;
+ const p={status:'cancelled',cancelled_at:new Date().toISOString(),cancelled_by:U.me.id,cancel_reason:String(reason||'').trim()||null};
+ D.orders=D.orders.filter(o=>o.id!==oid);U.payFor=null;if(U.list&&U.list.rows)U.list.rows=U.list.rows.filter(o=>o.id!==oid);draw();
+ const r=await sb.from('orders').update(p).eq('id',oid);if(r.error){fail(r.error)}else{U.ok='Chek #'+oid+' bekor qilindi';draw();U.ok=''}
+ if(U.stats)U.stats.at=0;if(r.error)refresh();if(U.me.role==='admin')loadStats()}
+async function restoreOrder(oid){
+ const o=U.list&&U.list.rows&&U.list.rows.find(x=>x.id===oid);if(!o||!confirm('Chek #'+oid+' tiklansinmi?'))return;
+ const r=await sb.from('orders').update({status:o.paid_at?'paid':'open',cancelled_at:null,cancelled_by:null,cancel_reason:null}).eq('id',oid);
+ if(r.error)return fail(/one_open_per_table|duplicate/i.test(r.error.message)?{message:'Bu stolda hozir boshqa ochiq buyurtma bor, avval uni yoping'}:r.error);
+ U.list.rows=U.list.rows.filter(x=>x.id!==oid);U.ok='Chek #'+oid+' tiklandi';refresh();loadStats();draw();U.ok=''}
+const PER={day:'Bugun',month:'Shu oy',all:'Umumiy'};
+async function openChecks(period,kind){
+ U.list={period,kind,rows:null};U.view='checks';U.drawer=false;draw();window.scrollTo(0,0);
+ const from=period==='day'?dayStart():period==='month'?monthStart():null,col=kind==='paid'?'paid_at':'cancelled_at';
+ let q=sb.from('orders').select('*,order_items(*)').eq('status',kind);if(from)q=q.gte(col,from.toISOString());
+ const r=await q.order(col,{ascending:false}).limit(300);if(r.error)return fail(r.error);
+ if(U.list&&U.list.period===period&&U.list.kind===kind){U.list.rows=r.data;draw()}}
+function checksView(){
+ const L=U.list||{period:'day',kind:'paid'};
+ const tab=(p,k,t)=>`<button class="${L.period===p&&L.kind===k?'on':''}" onclick="openChecks('${p}','${k}')">${t}</button>`;
+ let h=`<p><button class="b s" onclick="go('stats')">← Statistika</button></p><h2>🧾 ${L.kind==='paid'?'Cheklar':'Bekor qilingan cheklar'} · ${PER[L.period]}</h2>
+ <div class="roles">${tab(L.period,'paid','To’langan')}${tab(L.period,'cancelled','Bekor qilingan')}</div><div class="roles">${['day','month','all'].map(p=>tab(p,L.kind,PER[p])).join('')}</div>`;
+ if(!L.rows)return h+'<p class="mu">⏳ Yuklanmoqda…</p>';
+ if(!L.rows.length)return h+'<p class="mu">Bu davrda chek yo’q.</p>';
+ const sum=L.rows.reduce((a,o)=>a+grand(o),0);
+ h+=`<p class="mu">${L.rows.length} ta chek · jami ${fmt(sum)}${L.rows.length>=300?' (oxirgi 300 tasi ko’rsatilmoqda)':''}</p><div class="two">`;
+ L.rows.forEach(o=>{const c=D.cards.find(c=>c.id===o.card_id);
+  h+=receipt(o)+'';h=h.slice(0,-6)+`<div class="ln mu"><span>${o.pay_method==='card'?'💳 '+esc(c?c.name:'Karta'):o.pay_method==='cash'?'💵 Naqd':'To’lanmagan'}${o.paid_at?' · '+new Date(o.paid_at).toLocaleDateString('ru-RU'):''}</span></div>${o.status==='cancelled'?`<div class="ln" style="color:var(--ac)"><span>❌ Bekor qilingan ${new Date(o.cancelled_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${o.cancel_reason?' · '+esc(o.cancel_reason):''}${o.cancelled_by?' · '+esc((D.staff.find(u=>u.id===o.cancelled_by)||{}).name||''):''}</span></div><button class="b s" onclick="restoreOrder(${o.id})">↺ Tiklash</button>`:`<button class="b s" style="color:var(--ac)" onclick="voidOrder(${o.id})">❌ Chekni bekor qilish</button>`}</div>`});
+ return h+'</div>'}
+function setTotal(oid,v){const o=D.orders.find(x=>x.id===oid);if(!o)return;const t=Math.round(num(v));if(!(t>=0)||String(v).trim()===''){return draw()}upd('orders',{adjust:t-base(o)},oid)}
+const qtyEd=(i,both)=>`<span class="q"><button class="m" onclick="setQty(${i.id},${Number(i.qty)}-${stepOf(i)},${both})">−</button>${i.unit==='kg'?`<input class="in" style="width:62px" inputmode="decimal" value="${i.qty}" onchange="setQty(${i.id},num(this.value),${both})">`:`<b>${String(Number(i.qty)).replace('.',',')}</b>`}<button class="m" onclick="setQty(${i.id},${Number(i.qty)}+${stepOf(i)},${both})">+</button><button class="m" title="Olib tashlash" onclick="delItem(${i.id})">✕</button></span>`;
+function rdy(id){const el=$('w_'+id),v=el?num(el.value):0;upd('order_items',v>0?{status:'ready',qty:v}:{status:'ready'},id)}
+const adjW=(id,v)=>{const x=num(v);if(x>0)upd('order_items',{qty:x},id)};
+const setCont=(id,v)=>upd('orders',{containers:Math.max(0,parseInt(v)||0)},id);
+function pay(id,m,cid){const o=D.orders.find(o=>o.id===id);U.payFor=null;
+ upd('orders',{status:'paid',paid_at:new Date().toISOString(),pay_method:m,card_id:cid||null,service_fee:sfee(o),container_fee:cfee(o),room_fee:rfee(o)},id)}
+const askCard=id=>{U.payFor=U.payFor===id?null:id;draw()};
+async function send(){
+ const rows=Object.entries(U.cart).filter(([k,q])=>q>0&&itemOf(k)).map(([k,q])=>{const m=itemOf(k),v=String(k).split(':')[1];
+  if(v==='c')return {m,q,name:m.name+' (choynak)',price:m.price,unit:'choynak'};
+  if(v==='s')return {m,q,name:m.name+' (stakan)',price:m.price_glass||0,unit:'stakan'};
+  return {m,q,name:m.name,price:m.price,unit:m.unit}});
+ if(!rows.length)return;
+ const take=U.table==='T';let oid=take?null:(openOf(U.table)||{}).id;
+ if(!oid){const r=await sb.from('orders').insert({table_id:take?null:U.table,is_takeaway:take,containers:take?U.cont:0}).select().single();if(r.error)return fail(r.error);oid=r.data.id;upsert(D.orders,r.data)}
+ const r=await sb.from('order_items').insert(rows.map(x=>({order_id:oid,item_name:x.name,price:x.price,qty:x.q,ordered_qty:x.q,unit:x.unit,dest:cat(x.m.category_id).dest}))).select();
+ if(r.error)return fail(r.error);
+ (r.data||[]).forEach(x=>upsert(D.oi,x));U.cart={};if(take)U.table=null;draw();saveCache();
+}
+const pick=t=>{U.table=t;U.cart={};U.cont=1;draw()};
+const add=(k,d)=>{const m=itemOf(k);if(!m)return;const step=m.unit==='kg'||(m.half&&!String(k).includes(':'))?0.5:1;U.cart[k]=Math.max(0,Math.round(((U.cart[k]||0)+d*step)*2)/2);draw()};
+const setW=(id,v)=>{U.cart[id]=num(v);draw()};
+async function addItem(){
+ const name=$('in_n').value.trim(),price=Math.round(num($('in_p').value)),unit=$('in_u').value,pg=Math.round(num($('in_p2').value));if(!name||!price)return;
+ if(unit==='drink'&&!pg){U.err='Ichimlik uchun stakan narxini ham kiriting';return draw()}
+ const r=await sb.from('menu_items').insert({name,price,category_id:+$('in_c').value,unit,price_glass:unit==='drink'?pg:null,half:unit==='portion'&&$('in_h').checked});if(r.error)return fail(r.error);await loadCfg();draw();
+}
+async function togItem(id,a){const r=await sb.from('menu_items').update({available:a}).eq('id',id);if(r.error)return fail(r.error);await loadCfg();draw()}
+async function setSet(p){const r=await sb.from('settings').update(p).eq('id',1);if(r.error)return fail(r.error);await loadCfg();draw()}
+
+function entry(){
+ const take=U.table==='T';if(!D.cats.some(c=>c.id===U.cat))U.cat=(D.cats[0]||{}).id;
+ let h=`<h2>${take?'🥡 Saboy buyurtma':'Stol '+tn(U.table)}</h2><div class="roles">`+D.cats.map(c=>`<button class="${U.cat===c.id?'on':''}" onclick="U.cat=${c.id};draw()">${esc(c.name)}</button>`).join('')+'</div><div class="c">';
+ const cnt=(k,dis)=>`<div class="q"><button class="m" ${dis} onclick="add('${k}',-1)">−</button><b>${U.cart[k]||0}</b><button class="m" ${dis} onclick="add('${k}',1)">+</button></div>`;
+ D.items.filter(m=>m.category_id===U.cat).forEach(m=>{const dis=m.available?'':'disabled';
+  if(m.unit==='drink'){h+=`<div class="r ${m.available?'':'off'}"><div><b>${esc(m.name)}</b></div></div><div class="r sub ${m.available?'':'off'}"><div>🫖 Choynak<div class="mu">${fmt(m.price)}</div></div>${cnt(m.id+':c',dis)}</div>`;
+   if(Number(m.price_glass)>0)h+=`<div class="r sub ${m.available?'':'off'}"><div>🥛 Stakan<div class="mu">${fmt(m.price_glass)}</div></div>${cnt(m.id+':s',dis)}</div>`;return}
+  h+=`<div class="r ${m.available?'':'off'}"><div>${esc(m.name)}<div class="mu">${fmt(m.price)}${m.unit==='kg'?' / kg':''}${m.half&&m.unit==='portion'?' · ½ dan':''}</div></div>${m.unit==='kg'?`<div class="q"><button class="m" ${dis} onclick="add('${m.id}',-1)">−</button><input class="in" type="text" inputmode="decimal" placeholder="0" value="${U.cart[m.id]||''}" onchange="setW('${m.id}',this.value)"> kg<button class="m" ${dis} onclick="add('${m.id}',1)">+</button></div>`:cnt(String(m.id),dis)}</div>`});
+ h+='</div>';
+ if(take)h+=`<div class="c" style="margin-top:10px"><div class="r"><span>Idish soni <span class="mu">(${fmt(D.set.container_price)} / dona)</span></span><input class="in" inputmode="numeric" value="${U.cont}" onchange="U.cont=Math.max(0,parseInt(this.value)||0)"></div></div>`;
+ const n=Object.values(U.cart).filter(x=>x>0).length;
+ return h+`<p><button class="b p" ${n?'':'disabled'} onclick="send()">Buyurtmani yuborish (${n})</button> <button class="b" onclick="U.table=null;U.cart={};draw()">Yopish</button></p>`;
+}
+function receipt(o,opt={}){
+ const list=its(o).filter(i=>!opt.dest||i.dest===opt.dest);
+ let h=`<div class="rc" data-k="o${o.id}"><div class="hd"><b>${lab(o)}</b><div class="mu">#${o.id} · ${hm(o.created_at)}${o.status==='paid'?' · to’langan '+hm(o.paid_at):o.status==='cancelled'?' · bekor qilingan':' · ochiq'}</div></div>`;
+ list.forEach(i=>{if(opt.act&&o.status==='open'){h+=`<div class="ln" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)} <span class="tag ${i.status}">${lbl[i.status]}</span>${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.ordered_qty).replace('.',',')})</span>`:''}</span><span class="sp" style="align-items:center"><span class="mu">${fmt(i.price*i.qty)}</span>${qtyEd(i,i.status==='new')}${i.status==='ready'?`<button class="b s p" onclick="st(${i.id},'served')">Berildi</button>`:''}</span></div>`;return}
+  h+=`<div class="ln" data-k="i${i.id}"><span>${qt(i)} ${esc(i.item_name)}${opt.status!==false?` <span class="tag ${i.status}">${lbl[i.status]}</span>`:''}</span><span class="sp" style="align-items:center">${opt.noPrice?'':`<span>${fmt(i.price*i.qty)}</span>`}${opt.act&&i.status==='ready'?`<button class="b s p" onclick="st(${i.id},'served')">Berildi</button>`:''}</span></div>`});
+ if(!opt.noPrice){
+  const sf=o.status==='paid'?Number(o.service_fee||0):sfee(o),rf=o.status==='paid'?Number(o.room_fee||0):rfee(o),cf=o.status==='paid'?Number(o.container_fee||0):cfee(o);
+  h+=`<div class="tt">${sf?`<div class="ln mu"><span>Xizmat haqi</span><span>${fmt(sf)}</span></div>`:''}${rf?`<div class="ln mu"><span>Xona haqi</span><span>${fmt(rf)}</span></div>`:''}${cf?`<div class="ln mu"><span>Idish</span><span>${fmt(cf)}</span></div>`:''}${Number(o.adjust)?`<div class="ln mu"><span>Tuzatish (kassir)</span><span>${Number(o.adjust)>0?'+':''}${fmt(o.adjust)}</span></div>`:''}<div class="ln"><b>Jami</b><b>${fmt(grand(o))}</b></div></div>`}
+ return h+'</div>'}
+const box=o=>'<div class="c">'+its(o).map(i=>`<div class="r"><div>${qt(i)} ${esc(i.item_name)}</div><div class="q"><span class="tag ${i.status}">${lbl[i.status]}</span>${i.status==='ready'?`<button class="b s" onclick="st(${i.id},'served')">Berildi</button>`:''}</div></div>`).join('')+'</div>';
+function waiter(){
+ const act=D.orders.filter(o=>o.status==='open'),rd=[];
+ act.forEach(o=>its(o).forEach(i=>{if(i.status==='ready')rd.push({o,i})}));
+ let h='';
+ if(rd.length)h+='<h2>🔔 Tayyor bo’ldi: olib borish kerak</h2><div class="c">'+rd.map(({o,i})=>`<div class="r" data-k="r${i.id}"><div><b>${lab(o)}</b> · ${qt(i)} ${esc(i.item_name)}</div><button class="b s p" onclick="st(${i.id},'served')">Berildi</button></div>`).join('')+'</div>';
+ D.halls.forEach(hl=>{h+=`<h2>${esc(hl.name)}</h2><div class="g">`;
+  D.tables.filter(t=>t.hall_id===hl.id).forEach(t=>{const o=openOf(t.id);
+   h+=`<div data-k="t${t.id}" class="c t ${o?'busy':''} ${U.table===t.id?'sel':''}" onclick="pick(${t.id})"><b>Stol ${esc(t.name)}</b><div class="mu">${o?'Band · '+fmt(tot(o)):'Bo’sh'}</div>${o&&its(o).some(i=>i.status==='ready')?'<div class="tag ready">Tayyor bor</div>':''}</div>`});
+  h+='</div>'});
+ h+=`<h2>Saboy</h2><div class="g"><div class="c t ${U.table==='T'?'sel':''}" onclick="pick('T')"><b>🥡 Saboy</b><div class="mu">Yangi buyurtma</div></div></div>`;
+ if(U.table)h+=entry();
+ const o=U.table&&U.table!=='T'?openOf(U.table):null;
+ if(o)h+='<h2>Stoldagi buyurtma</h2><p class="mu" style="margin:0 0 6px">Taom miqdorini − / + bilan o’zgartirish yoki ✕ bilan olib tashlash mumkin (chek yopilguncha). Yangi taom qo’shish uchun yuqoridagi menyudan foydalaning.</p>'+receipt(o,{act:true});
+ const mine=D.orders.filter(x=>U.me.role==='admin'||x.waiter_id===U.me.id).slice().sort((a,b)=>(a.status===b.status?b.id-a.id:a.status==='open'?-1:1));
+ h+=`<h2>🧾 ${U.me.role==='admin'?'Bugungi buyurtmalar':'Mening buyurtmalarim'} <span class="mu">(${mine.length})</span></h2>`;
+ h+=mine.length?'<div class="two">'+mine.map(x=>receipt(x,{act:x.status==='open'})).join('')+'</div>':'<p class="mu">Bugun hali buyurtma yo’q.</p>';
+ return h}
+function kitchen(dest){
+ let h=`<h2>${dest==='kitchen'?'Oshxona':'Bar'} navbati</h2><div class="two">`,n=0;
+ D.orders.filter(o=>o.status==='open').forEach(o=>{
+  const l=its(o).filter(i=>i.dest===dest&&i.status!=='served');if(!l.length)return;n++;
+  h+=`<div class="c" data-k="k${o.id}"><b>${lab(o)}</b> <span class="mu">· #${o.id}</span>`;
+  l.forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><div><b>${qt(i)}</b> ${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)&&i.unit!=='kg'?` <span class="mu">(avval ${String(i.ordered_qty).replace('.',',')})</span>`:''}<div class="sp" style="align-items:center;margin-top:4px"><span class="tag ${i.status}">${lbl[i.status]}</span>${i.unit==='kg'&&i.status==='cooking'?'':qtyEd(i,i.status==='new')}</div></div>${i.status==='new'?`<button class="b s p" onclick="st(${i.id},'cooking')">Boshlash</button>`:i.status==='cooking'?`<span>${i.unit==='kg'?`<input class="in" id="w_${i.id}" inputmode="decimal" value="${i.qty}"> kg `:''}<button class="b s p" onclick="rdy(${i.id})">Tayyor</button></span>`:'<span class="mu">Ofitsiant kutmoqda</span>'}</div>`});
+  h+='</div>'});
+ h+=(n?'':'<p class="mu">Hozircha buyurtma yo’q.</p>')+'</div>';
+ const done=D.orders.filter(o=>its(o).some(i=>i.dest===dest&&(i.status==='ready'||i.status==='served'))).sort((a,b)=>b.id-a.id);
+ h+=`<h2>🧾 Tayyorlanganlar (bugun) <span class="mu">(${done.length})</span></h2>`;
+ h+=done.length?'<div class="two">'+done.map(o=>receipt({...o},{dest,noPrice:true})).join('')+'</div>':'<p class="mu">Hali tayyorlangan buyurtma yo’q.</p>';
+ return h}
+function cashier(){
+ let h=U.table==='T'?entry():'<p><button class="b p" onclick="pick(\'T\')">+ Saboy buyurtma</button></p>';
+ h+='<h2>Ochiq hisoblar</h2><div class="two">';
+ D.orders.filter(o=>o.status==='open').forEach(o=>{h+=`<div class="c" data-k="c${o.id}"><b>${lab(o)}</b>`;
+  its(o).forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.ordered_qty).replace('.',',')})</span>`:''}<div class="mu">${fmt(i.price)}${i.unit==='kg'?' / kg':''} · ${fmt(i.price*i.qty)}</div></span>${qtyEd(i,i.status==='new')}</div>`});
+  h+=`<div class="r"><span>Taomlar</span><span>${fmt(tot(o))}</span></div>`;
+  if(o.is_takeaway)h+=`<div class="r"><span>Idish <input class="in" inputmode="numeric" value="${o.containers}" onchange="setCont(${o.id},this.value)"> dona</span><span>${fmt(cfee(o))}</span></div>`;
+  if(sfee(o))h+=`<div class="r"><span>Xizmat haqi (${D.set.service_pct}%)</span><span>${fmt(sfee(o))}</span></div>`;
+  if(rfee(o))h+=`<div class="r"><span>Xona haqi (${esc(hallOf(o).name)})</span><span>${fmt(rfee(o))}</span></div>`;
+  if(Number(o.adjust))h+=`<div class="r"><span>Tuzatish <button class="b s" onclick="upd('orders',{adjust:0},${o.id})">↺ bekor</button></span><span>${Number(o.adjust)>0?'+':''}${fmt(o.adjust)}</span></div>`;
+  h+=`<div class="r"><b>Jami</b><span><input class="in" style="width:110px;font-weight:600" inputmode="numeric" value="${Math.round(grand(o))}" onchange="setTotal(${o.id},this.value)"> so’m</span></div><div class="mu" style="margin-bottom:6px">Jami summani qo’lda o’zgartirish mumkin (chegirma yoki yaxlitlash).</div><div class="sp" style="flex-wrap:wrap"><button class="b p" onclick="pay(${o.id},'cash')">💵 Naqd</button><button class="b p" onclick="askCard(${o.id})">💳 Karta</button><button class="b" onclick="voidOrder(${o.id})">❌ Bekor qilish</button></div>${U.payFor===o.id?`<div class="c" style="margin-top:8px"><div class="mu">Qaysi kartaga o’tkaziladi?</div>${D.cards.map(c=>`<button class="b" style="display:block;width:100%;margin-top:6px" onclick="pay(${o.id},'card',${c.id})">${esc(c.name)}</button>`).join('')||'<div class="mu">Karta yo’q.</div>'}</div>`:''}</div>`});
+ h+='</div><h2>Bugungi cheklar</h2><div class="two">';
+ D.orders.filter(o=>o.status==='paid'&&new Date(o.paid_at)>=dayStart()).reverse().forEach(o=>{const c=D.cards.find(c=>c.id===o.card_id);
+  h+=`<details class="c"><summary><b>#${o.id}</b> · ${lab(o)} · <b>${fmt(grand(o))}</b> · ${o.pay_method==='card'?'💳 '+esc(c?c.name:'Karta'):'💵 Naqd'}</summary>${its(o).map(i=>`<div class="r"><span>${qt(i)} ${esc(i.item_name)}</span><span class="mu">${fmt(i.price*i.qty)}</span></div>`).join('')}${Number(o.service_fee)?`<div class="r"><span>Xizmat haqi</span><span class="mu">${fmt(o.service_fee)}</span></div>`:''}${Number(o.room_fee)?`<div class="r"><span>Xona haqi</span><span class="mu">${fmt(o.room_fee)}</span></div>`:''}${Number(o.container_fee)?`<div class="r"><span>Idish</span><span class="mu">${fmt(o.container_fee)}</span></div>`:''}${Number(o.adjust)?`<div class="r"><span>Tuzatish</span><span class="mu">${fmt(o.adjust)}</span></div>`:''}</details>`});
+ return h+'</div>'}
+const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const monthStart=()=>{const d=dayStart();d.setDate(1);return d};
+async function loadStats(){
+ if(!U.me||U.me.role!=='admin')return;
+ const q=f=>sb.rpc('stats_range',{p_from:f?f.toISOString():null});
+ const [d,m,a]=await Promise.all([q(dayStart()),q(monthStart()),q(null)]);
+ const e=[d,m,a].find(x=>x.error);if(e)return fail(e.error);
+ U.stats={day:d.data,month:m.data,all:a.data,at:Date.now()};if(U.view==='stats')draw()}
+function statBlock(title,x,per){
+ if(!x)return `<h2>${title}</h2><p class="mu">⏳ Hisoblanmoqda…</p>`;
+ const cards=x.cards||{};
+ const cardRows=D.cards.map(c=>`<div class="r"><span>💳 ${esc(c.name)}</span><b>${fmt(cards[c.id]||0)}</b></div>`).join('');
+ const lost=Object.keys(cards).filter(k=>!D.cards.some(c=>String(c.id)===k)).reduce((s,k)=>s+Number(cards[k]),0);
+ return `<h2>${title}</h2>
+ <div class="g"><div class="c"><div class="mu">Tushum</div><div class="k">${fmt(x.revenue)}</div></div><div class="c t" onclick="openChecks('${per}','paid')"><div class="mu">Cheklar ›</div><div class="k">${x.count}</div>${x.cancelled?`<div class="mu" style="color:var(--ac)" onclick="event.stopPropagation();openChecks('${per}','cancelled')">❌ bekor: ${x.cancelled}</div>`:''}</div><div class="c"><div class="mu">O’rtacha chek</div><div class="k">${fmt(x.count?x.revenue/x.count:0)}</div></div></div>
+ <div class="c" style="margin-top:10px"><div class="r"><span>💵 Naqd</span><b>${fmt(x.cash)}</b></div>${cardRows}${lost?`<div class="r"><span>💳 O’chirilgan kartalar</span><b>${fmt(lost)}</b></div>`:''}<div class="r mu"><span>Shundan xizmat haqi</span><span>${fmt(x.service)}</span></div><div class="r mu"><span>Shundan xona haqi</span><span>${fmt(x.room)}</span></div>${Number(x.adjust)?`<div class="r mu"><span>Kassir tuzatishlari</span><span>${fmt(x.adjust)}</span></div>`:''}</div>
+ ${(x.top||[]).length?`<details class="c" style="margin-top:10px"><summary>Eng ko’p sotilganlar</summary>${x.top.map(t=>`<div class="r"><span>${esc(t.n)}</span><b>${Number(t.q)}</b></div>`).join('')}</details>`:''}`}
+function adminStats(){
+ if(!U.stats||Date.now()-U.stats.at>15000)loadStats();
+ const S=U.stats||{},mo=new Date().toLocaleDateString('uz-UZ',{month:'long'});
+ return `<p class="mu">Ochiq buyurtmalar: <b>${D.orders.filter(o=>o.status==='open').length}</b> · <a href="#" onclick="U.stats=null;loadStats();draw();return false">🔄 yangilash</a></p>
+ ${statBlock('📅 Bugun · '+new Date().toLocaleDateString('ru-RU'),S.day,'day')}
+ ${statBlock('🗓 Shu oy ('+mo+')',S.month,'month')}
+ ${statBlock('📊 Umumiy'+(S.all&&S.all.first?' · '+new Date(S.all.first).toLocaleDateString('ru-RU')+' dan beri':''),S.all,'all')}
+ <h2>⚠️ Hisob-kitoblarni 0 ga tushirish</h2><div class="c"><p class="mu" style="margin-top:0">Barcha buyurtmalar, cheklar va statistika butunlay o’chadi, raqamlash #1 dan boshlanadi. Menyu, ichimliklar, stollar, zallar, kartalar va xodimlar saqlanib qoladi. Bu amalni qaytarib bo’lmaydi.</p><button class="b" style="border-color:var(--ac);color:var(--ac)" onclick="resetAll()">🗑 Hammasini 0 ga tushirish</button></div>`}
+async function resetAll(){
+ if(D.orders.some(o=>o.status==='open')&&!confirm('Hozir ochiq (to’lanmagan) buyurtmalar bor. Ular ham o’chadi. Davom etilsinmi?'))return;
+ if(!confirm('Barcha buyurtma va cheklar butunlay o’chiriladi. Qaytarib bo’lmaydi. Rostdan ham 0 ga tushirilsinmi?'))return;
+ const r=await sb.rpc('reset_accounting');if(r.error)return fail(r.error);
+ D.orders=[];D.oi=[];U.stats=null;U.ok='Hisob-kitoblar 0 ga tushirildi';saveCache();await loadStats();draw();U.ok=''}
+function adminMenu(){
+ let h='<h2>🍽 Taom va ichimliklar</h2><div class="c">';
+ D.cats.forEach(c=>{h+=`<div class="mu" style="margin-top:8px"><b>${esc(c.name)}</b> · ${c.dest==='kitchen'?'oshxonaga':'barga'}</div>`;
+  D.items.filter(m=>m.category_id===c.id).forEach(m=>{
+   const pr=m.unit==='drink'?`<span class="mu" style="align-self:center">🫖</span><input class="in" inputmode="numeric" value="${Number(m.price)}" onchange="setPrice(${m.id},this.value)"><span class="mu" style="align-self:center">🥛</span><input class="in" inputmode="numeric" value="${Number(m.price_glass||0)}" onchange="setPrice(${m.id},this.value,'price_glass')">`:`<input class="in" inputmode="numeric" value="${Number(m.price)}" onchange="setPrice(${m.id},this.value)"><span class="mu" style="align-self:center">so’m${m.unit==='kg'?' / kg':''}</span>`;
+   h+=`<div class="r"><span class="sp ${m.available?'':'off'}" style="flex-wrap:wrap"><input class="in nm" value="${esc(m.name)}" onchange="renRow('menu_items',${m.id},this.value)"><select class="in" onchange="setUnit(${m.id},this.value)">${Object.entries({portion:'porsiya',kg:'kg',drink:'ichimlik'}).map(([k,v])=>`<option value="${k}" ${k===m.unit?'selected':''}>${v}</option>`).join('')}</select>${pr}</span><span class="sp">${m.unit==='portion'?`<button class="b s ${m.half?'p':''}" title="0,5 porsiyadan sotish" onclick="cfg(sb.from('menu_items').update({half:${!m.half}}).eq('id',${m.id}))">½</button>`:''}<button class="b s" onclick="togItem(${m.id},${!m.available})">${m.available?'Mavjud':'Tugagan'}</button><button class="b s" onclick="if(confirm('O’chirilsinmi?'))cfg(sb.from('menu_items').delete().eq('id',${m.id}))">✕</button></span></div>`})});
+ h+=`<div class="f"><input class="in w" id="in_n" placeholder="Nomi"><select class="in" id="in_u" onchange="$('in_p2').style.display=this.value==='drink'?'':'none';$('in_p').placeholder=this.value==='drink'?'Choynak narxi':'Narxi'">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input class="in" id="in_p" inputmode="numeric" placeholder="Narxi"><input class="in" id="in_p2" inputmode="numeric" placeholder="Stakan narxi" style="display:none"><select class="in" id="in_c">${D.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><label class="mu" style="align-self:center"><input type="checkbox" id="in_h"> ½ dan</label><button class="b p s" onclick="addItem()">Qo’shish</button></div>
+ <p class="mu">Ichimlik turi tanlansa (masalan choy), ofitsiant buyurtmada choynak yoki stakanni tanlaydi, har birining o’z narxi bor. <b>½</b> tugmasi yoqilgan porsiyali mahsulotlar (masalan non) 0,5 tadan qo’shiladi.</p></div>`;
+ h+='<h2>Menyu bo’limlari</h2><div class="c">';
+ D.cats.forEach(c=>{const n=D.items.filter(m=>m.category_id===c.id).length,nd=c.dest==='kitchen'?'bar':'kitchen';
+  h+=`<div class="r"><span class="sp"><input class="in nm" value="${esc(c.name)}" onchange="renRow('categories',${c.id},this.value)"><span class="mu" style="align-self:center">${n} ta · ${c.dest==='kitchen'?'oshxonaga':'barga'}</span></span><span class="sp"><button class="b s" onclick="cfg(sb.from('categories').update({dest:'${nd}'}).eq('id',${c.id}))">${c.dest==='kitchen'?'Oshxona':'Bar'}</button><button class="b s" ${n?'disabled':''} onclick="cfg(sb.from('categories').delete().eq('id',${c.id}))">O’chirish</button></span></div>`});
+ return h+`<div class="f"><input class="in w" id="cn" placeholder="Yangi bo’lim nomi"><select class="in" id="ck"><option value="kitchen">Oshxonaga</option><option value="bar">Barga</option></select><button class="b p s" onclick="addRow('categories',{name:$('cn').value.trim(),dest:$('ck').value})">Qo’shish</button></div></div>`}
+function adminSettings(){const S=D.set;
+ return `<h2>⚙️ Sozlamalar</h2><div class="c"><div class="r"><b>Xizmat haqi (usluga)</b><button class="b s ${S.service_on?'p':''}" onclick="setSet({service_on:${!S.service_on}})">${S.service_on?'Yoqilgan':'O’chirilgan'}</button></div>
+ <div class="r"><span>Foiz</span><span><input class="in" inputmode="decimal" value="${S.service_pct}" onchange="setSet({service_pct:Math.min(100,num(this.value))})"> %</span></div>
+ <div class="r"><span>Saboy idish narxi</span><span><input class="in" inputmode="numeric" value="${S.container_price}" onchange="setSet({container_price:Math.round(num(this.value))})"> so’m</span></div></div>
+ <h2>Kartalar</h2><div class="c">${D.cards.map(c=>`<div class="r"><input class="in w" style="width:200px" value="${esc(c.name)}" onchange="renRow('cards',${c.id},this.value)"><button class="b s" onclick="cfg(sb.from('cards').delete().eq('id',${c.id}))">O’chirish</button></div>`).join('')}<div class="f"><input class="in w" id="cdn" placeholder="Yangi karta nomi"><button class="b p s" onclick="addRow('cards',{name:$('cdn').value.trim()})">Qo’shish</button></div></div>`}
+const errMsg=async e=>{try{return (await e.context.json()).error||e.message}catch(x){return e.message}};
+async function cfg(p){const r=await p;if(r.error)return fail(r.error);await loadCfg();draw()}
+const addRow=(t,r)=>{if(r.name)cfg(sb.from(t).insert(r))};
+const renRow=(t,id,v)=>{v=v.trim();if(v)cfg(sb.from(t).update({name:v}).eq('id',id));else draw()};
+const setUnit=(id,u)=>{const m=D.items.find(x=>x.id===id);const p={unit:u};if(u==='drink'&&!Number(m&&m.price_glass))p.price_glass=null;cfg(sb.from('menu_items').update(p).eq('id',id)).then(()=>{if(u==='drink'&&!Number(m&&m.price_glass)){U.ok='“'+(m?m.name:'')+'” ichimlik bo’ldi: endi 🥛 stakan narxini ham kiriting';draw();U.ok=''}})};
+const setPrice=(id,v,f='price')=>{const p=Math.round(num(v));if(p>0)cfg(sb.from('menu_items').update({[f]:p}).eq('id',id));else draw()};
+const renStaff=(id,v)=>{v=v.trim();if(!v||v.length>60)return draw();cfg(sb.from('profiles').update({name:v}).eq('id',id)).then(async()=>{if(id===U.me.id){U.me.name=v;draw()}})};
+async function staffCall(body){
+ if(body.action==='delete'&&!confirm('Xodim butunlay o’chirilsinmi?'))return;
+ await sb.auth.refreshSession().catch(()=>{});
+ const r=await sb.functions.invoke('staff',{body});
+ if(r.error)return fail({message:await errMsg(r.error)});
+ U.err='';if(body.action==='create')U.ok='Xodim qo’shildi: '+String(body.login).toLowerCase();
+ await loadCfg();draw();U.ok='';
+}
+async function setup(){
+ const name=$('sn').value,login=$('sl').value.trim().toLowerCase(),password=$('sp').value;
+ const r=await sb.functions.invoke('staff',{body:{action:'setup',name,login,password}});
+ if(r.error){U.err=await errMsg(r.error);return draw()}
+ const l=await sb.auth.signInWithPassword({email:login+'@kafe.local',password});
+ if(l.error){U.err=l.error.message;U.setup=false;return draw()}
+ U.setup=false;U.err='';await start();
+}
+const setupView=()=>`<div class="c" style="max-width:360px;margin:30px auto"><h2 style="margin-top:0">Birinchi sozlash</h2><p class="mu">Bu yerda baza bo’sh. Admin hisobini yarating, keyin boshqa xodimlarni admin bo’limidan qo’shasiz.</p><input class="in" style="width:100%;margin-bottom:8px" id="sn" placeholder="Ismingiz"><input class="in" style="width:100%;margin-bottom:8px" id="sl" placeholder="Login (lotin harflarda)" autocapitalize="none"><input class="in" style="width:100%;margin-bottom:8px" id="sp" type="password" placeholder="Parol (kamida 6 belgi)"><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" onclick="setup()">Admin yaratish</button></div>`;
+function adminHalls(){
+ let h='';
+ h+='<h2>🏛 Zal, xona va stollar</h2><div class="c">';
+ D.halls.forEach(hl=>{const ts=D.tables.filter(t=>t.hall_id===hl.id);
+  h+=`<div class="r"><span class="sp"><input class="in w" value="${esc(hl.name)}" onchange="renRow('halls',${hl.id},this.value)"><span class="mu">${ts.length} stol</span></span><button class="b s" ${ts.length?'disabled':''} onclick="cfg(sb.from('halls').delete().eq('id',${hl.id}))">O’chirish</button></div>
+  <div class="r" style="padding-left:14px"><span>Xona haqi <span class="mu">(har bir buyurtmaga, 0 = yo’q)</span></span><span><input class="in" inputmode="numeric" value="${Number(hl.room_fee||0)}" onchange="cfg(sb.from('halls').update({room_fee:Math.round(num(this.value))}).eq('id',${hl.id}))"> so’m</span></div>`;
+  ts.forEach(t=>{const bz=!!openOf(t.id);h+=`<div class="r" style="padding-left:14px"><span class="sp"><span class="mu">Stol</span><input class="in" value="${esc(t.name)}" onchange="renRow('tables',${t.id},this.value)"></span><button class="b s" ${bz?'disabled':''} onclick="cfg(sb.from('tables').delete().eq('id',${t.id}))">${bz?'Band':'O’chirish'}</button></div>`});
+  h+=`<div class="f" style="padding-left:14px"><input class="in" id="tn_${hl.id}" placeholder="Stol nomi"><button class="b s p" onclick="addRow('tables',{hall_id:${hl.id},name:$('tn_${hl.id}').value.trim()||'${ts.length+1}'})">Stol qo’shish</button></div>`});
+ h+=`<div class="f"><input class="in w" id="hn" placeholder="Yangi zal yoki xona"><button class="b p s" onclick="addRow('halls',{name:$('hn').value.trim()})">Zal/xona qo’shish</button></div><div class="mu" style="margin-top:6px">Zalni o’chirish uchun avval stollarini o’chiring. Buyurtma tarixi bor stolni o’chirib bo’lmaydi.</div></div>`;
+  return h}
+function adminStaff(){
+ let h='';
+ h+=`<h2>👥 Xodimlar va kirish <span class="mu">(${D.staff.length} ta)</span></h2><div class="c">`;
+ D.staff.forEach(u=>{const me=u.id===U.me.id;h+=`<div class="r"><div><input class="in nm ${u.active?'':'off'}" value="${esc(u.name)}" onchange="renStaff('${u.id}',this.value)"> ${me?`<span class="tag">${R[u.role]}</span>`:`<select class="in" onchange="staffCall({action:'role',id:'${u.id}',role:this.value})">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}<div class="mu">login: ${esc(u.login)}</div></div><span class="sp"><input class="in w" placeholder="Yangi parol" onchange="staffCall({action:'password',id:'${u.id}',password:this.value})"><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'active',id:'${u.id}',active:${!u.active}})">${u.active?'Faol':'O’chirilgan'}</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'delete',id:'${u.id}'})">✕</button></span></div>`});
+ return h+`<div class="f"><input class="in w" id="sn" placeholder="Ism"><input class="in" id="sl" placeholder="Login" autocapitalize="none"><input class="in" id="sp" placeholder="Parol (6+)"><select class="in" id="sr">${Object.entries(R).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="b p s" onclick="staffCall({action:'create',name:$('sn').value,login:$('sl').value,password:$('sp').value,role:$('sr').value})">Qo’shish</button></div></div>`}
+const VIEWS={stats:['📊 Statistika',adminStats],menu:['🍽 Menyu',adminMenu],halls:['🏛 Zal va stollar',adminHalls],staff:['👥 Xodimlar',adminStaff],settings:['⚙️ Sozlamalar',adminSettings],
+ waiter:['🧑‍💼 Ofitsiant',waiter],chef:['👨‍🍳 Oshpaz',()=>kitchen('kitchen')],bar:['🍹 Barmen',()=>kitchen('bar')],cashier:['💵 Kassir',cashier],checks:['🧾 Cheklar',checksView]};
+const navBtn=k=>`<button class="b ${U.view===k?'p':''}" onclick="go('${k}')">${VIEWS[k][0]}</button>`;
+function go(k){U.view=k;U.drawer=false;U.table=null;U.cart={};U.payFor=null;U.err='';draw();window.scrollTo(0,0)}
+// --- Qisman yangilash: faqat o'zgargan qismlar almashtiriladi ---
+const keyOf=n=>n.nodeType===1?n.getAttribute('data-k'):null;
+function morph(a,b){
+ if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName||keyOf(a)!==keyOf(b)){a.replaceWith(b);return b}
+ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return a}
+ for(const at of [...a.attributes])if(at.name!=='open'&&!b.hasAttribute(at.name))a.removeAttribute(at.name);
+ for(const at of b.attributes)if(at.name!=='open'&&a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+ const tag=a.tagName;
+ if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
+  if(tag==='SELECT')morphKids(a,b);
+  if(a!==document.activeElement){if(a.type==='checkbox'||a.type==='radio')a.checked=b.checked;else if(a.value!==b.value)a.value=b.value}
+  return a}
+ morphKids(a,b);return a}
+function morphKids(a,b){
+ const old=[...a.childNodes],byKey=new Map(),used=new Set();
+ old.forEach(n=>{const k=keyOf(n);if(k)byKey.set(k,n)});
+ let oi=0,cur=a.firstChild;
+ for(const nb of [...b.childNodes]){
+  const k=keyOf(nb);let m=null;
+  if(k){m=byKey.get(k)||null;if(m&&used.has(m))m=null}
+  else{while(oi<old.length&&(keyOf(old[oi])||used.has(old[oi])))oi++;if(oi<old.length)m=old[oi++]}
+  if(m){used.add(m);const wasCur=m===cur;const res=morph(m,nb);if(wasCur)cur=res.nextSibling;else a.insertBefore(res,cur)}
+  else a.insertBefore(nb,cur)}
+ old.forEach(n=>{if(!used.has(n)&&n.parentNode===a)n.remove()})}
+function setHTML(el,html){const t=document.createElement('template');t.innerHTML=html;if(!el.firstChild){el.appendChild(t.content);return}morphKids(el,t.content)}
+let rafId=0,cacheT=0;
+function drawSoon(){if(rafId)return;rafId=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{rafId=0;draw()});clearTimeout(cacheT);cacheT=setTimeout(saveCache,1500)}
+// --- Real vaqt: faqat o'zgargan qatorni qo'llash ---
+const upsert=(arr,r)=>{const i=arr.findIndex(x=>x.id===r.id);if(i>=0)Object.assign(arr[i],r);else{arr.push(r);arr.sort((a,b)=>a.id-b.id)}};
+function applyChange(t,p){
+ if(!U.me)return;
+ if(t==='orders'){
+  const r=p.new&&p.new.id?p.new:null,id=r?r.id:p.old&&p.old.id;if(!id)return;
+  if(p.eventType==='DELETE'||(r&&r.status==='cancelled')){D.orders=D.orders.filter(o=>o.id!==id);D.oi=D.oi.filter(i=>i.order_id!==id)}
+  else upsert(D.orders,r);
+  if(U.stats)U.stats.at=0;
+ }else{
+  if(p.eventType==='DELETE'){const id=p.old&&p.old.id;if(id)D.oi=D.oi.filter(i=>i.id!==id)}
+  else if(p.new&&p.new.id)upsert(D.oi,p.new);
+ }
+ drawSoon()}
+function draw(){
+ if(!configured){$('top').innerHTML='';$('v').innerHTML='<div class="c"><b>Sozlash kerak</b><p class="mu">index.html ichidagi SUPABASE_URL va SUPABASE_KEY ni o’z loyihangiz qiymatlari bilan almashtiring.</p></div>';return}
+ if(!U.me&&U.setup){$('top').innerHTML='';$('v').innerHTML=setupView();return}
+ if(!U.me){$('top').innerHTML='';$('drw').innerHTML='';
+  $('v').innerHTML=`<div class="c" style="max-width:360px;margin:30px auto"><h2 style="margin-top:0">Tizimga kirish</h2><input class="in" style="width:100%;margin-bottom:8px" id="lg" placeholder="Login" autocapitalize="none" autocomplete="username"><input class="in" style="width:100%;margin-bottom:8px" id="ps" type="password" placeholder="Parol" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" onclick="login()">Kirish</button></div>`;return}
+ const isA=U.me.role==='admin';if(!U.view)U.view=isA?'stats':U.me.role;
+ setHTML($('top'),`${isA?'<button onclick="U.drawer=true;draw()" aria-label="Menyu">☰</button>':''}<span class="mu" style="align-self:center;flex:1">${esc(U.me.name)} · ${R[U.me.role]}${isA&&VIEWS[U.view]?' → '+VIEWS[U.view][0]:''}</span><button onclick="logout()">Chiqish</button>`);
+ setHTML($('drw'),isA&&U.drawer?`<div class="dr-bg" onclick="U.drawer=false;draw()"></div><nav class="dr"><b>☕ ${esc(U.me.name)}</b><div class="sec">Boshqaruv</div>${['stats','menu','halls','staff','settings'].map(navBtn).join('')}<div class="sec">Rollarga o’tish</div>${['waiter','chef','bar','cashier'].map(navBtn).join('')}<div class="sec"></div><button class="b" onclick="logout()">🚪 Chiqish</button></nav>`:'');
+ const okb=U.ok?`<div class="c" style="color:var(--ok)">✓ ${esc(U.ok)}</div>`:'';
+ const bar=okb+(U.err?`<div class="c err" onclick="U.err='';draw()">⚠ ${esc(U.err)} <span class="mu">(yopish uchun bosing)</span></div>`:'');
+ setHTML($('v'),bar+(VIEWS[U.view]||VIEWS[U.me.role]||VIEWS.stats)[1]());
+}
+// --- Ekranga o'rnatish (PWA) ---
+let deferredPrompt=null;
+const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let instHidden=false;try{instHidden=localStorage.getItem('kafe_inst_hide')==='1'}catch(e){}
+function drawInstall(){
+ const el=$('inst');if(!el)return;
+ if(standalone()||instHidden){el.innerHTML='';return}
+ if(deferredPrompt)el.innerHTML=`<div class="c inst"><span>📲 Dasturni telefon ekraniga qo’shing</span><span class="sp"><button class="b p s" onclick="doInstall()">O’rnatish</button><button class="b s" onclick="hideInstall()">✕</button></span></div>`;
+ else if(isIOS)el.innerHTML=`<div class="c inst"><span class="mu">📲 Ekranga qo’shish: pastdagi <b>Ulashish</b> (□↑) tugmasini bosing, so’ng <b>“Добавить на экран / Add to Home Screen”</b>ni tanlang.</span><button class="b s" onclick="hideInstall()">✕</button></div>`;
+ else el.innerHTML='';
+}
+async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;drawInstall()}
+function hideInstall(){instHidden=true;try{localStorage.setItem('kafe_inst_hide','1')}catch(e){}drawInstall()}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;drawInstall()});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;drawInstall()});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+drawInstall();
+if(configured)start();else draw();
+</script></body></html>
