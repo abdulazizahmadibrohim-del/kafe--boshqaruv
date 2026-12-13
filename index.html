@@ -215,11 +215,11 @@ async function start(){
  await Promise.all([loadCfg(),loadOrders()]);
  const me=D.staff.find(x=>x.id===uid);
  if(!me||!me.active){await sb.auth.signOut();try{localStorage.removeItem('kafe_cache')}catch(e){}U.err='Hisob faol emas yoki unga rol berilmagan';U.me=null;return draw()}
- U.me=me;U.err='';saveCache();draw();if(!U.live){U.live=true;live();U.day=new Date().toDateString();
+ U.me=me;U.err='';saveCache();draw();if(!U.live){U.live=true;live();U.day=new Date().toDateString();pushSync();
   setInterval(()=>{const d=new Date().toDateString();if(d!==U.day){U.day=d;U.stats=null;refresh()}},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const d=new Date().toDateString();if(d!==U.day){U.day=d;U.stats=null}refresh()}})}
 }
-async function logout(){U.view=null;try{localStorage.removeItem('kafe_cache')}catch(e){}await sb.auth.signOut();location.reload()}
+async function logout(){U.view=null;await pushDrop();try{localStorage.removeItem('kafe_cache')}catch(e){}await sb.auth.signOut();location.reload()}
 async function upd(table,patch,id){const x=(table==='orders'?D.orders:D.oi).find(r=>r.id===id);if(x)Object.assign(x,patch);draw();
  const r=await sb.from(table).update(patch).eq('id',id);if(r.error){fail(r.error);refresh()}else drawSoon()}
 const st=(id,s)=>upd('order_items',{status:s},id);
@@ -550,9 +550,33 @@ function draw(){
  setHTML($('drw'),multi&&U.drawer?`<div class="dr-bg" onclick="U.drawer=false;draw()"></div><nav class="dr" aria-label="Menyu"><b>${esc(U.me.name)}</b>${isA?`<div class="sec">Boshqaruv</div>${['stats','menu','halls','staff','settings'].map(navBtn).join('')}`:''}<div class="sec">${isA?'Rollarga o’tish':'Mening rollarim'}</div>${myR.map(navBtn).join('')}<div class="sec">&nbsp;</div><button class="b" onclick="logout()">🚪 Chiqish</button></nav>`:'');
  const okb=U.ok?`<div class="c" style="color:var(--ok)">✓ ${esc(U.ok)}</div>`:'';
  const bar=okb+(U.err?`<div class="c err" onclick="U.err='';draw()">⚠ ${esc(U.err)} <span class="mu">(yopish uchun bosing)</span></div>`:'');
- setHTML($('v'),bar+(VIEWS[U.view]||VIEWS[U.me.role]||VIEWS.stats)[1]());
+ setHTML($('v'),bar+pushCard()+(VIEWS[U.view]||VIEWS[U.me.role]||VIEWS.stats)[1]());
  document.body.classList.toggle('hascart',!!document.querySelector('.cartbar'));
 }
+// --- Push bildirishnomalar (ilova yopiq bo'lsa ham) ---
+const VAPID='BONuVk3xQESGIpZ7NpKEcYuMqVqPhBDdB1KQB2nZ8ziRlmxN6JL0Q1fYcIhm1fCPwPB0kcQj6mXgkLXH_HlVIcY';
+const PUSH={ok:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,on:false,busy:false,hide:(()=>{try{return sessionStorage.getItem('kafe_push_hide')==='1'}catch(e){return false}})()};
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSub(ask){
+ if(!PUSH.ok||!U.me)return null;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==VAPID){await sub.unsubscribe();sub=null}}
+ if(!sub&&(ask||Notification.permission==='granted'))sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+ if(!sub)return null;const j=sub.toJSON();const r=await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(r.error)throw r.error;return sub}
+async function pushSync(){try{if(PUSH.ok&&Notification.permission==='granted'){PUSH.on=!!(await pushSub(false));drawSoon()}}catch(e){}}
+async function pushDrop(){try{if(!PUSH.ok)return;const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await Promise.race([sb.rpc('drop_push',{p_endpoint:sub.endpoint}),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+async function pushEnable(){if(PUSH.busy)return;PUSH.busy=true;draw();
+ try{const p=await Notification.requestPermission();if(p!=='granted'){U.err=p==='denied'?'Bildirishnomalar taqiqlangan. Brauzer sozlamalarida shu sayt uchun “Bildirishnomalar”ni yoqing':'Ruxsat berilmadi';}
+  else{PUSH.on=!!(await pushSub(true));if(PUSH.on){U.ok='Bildirishnomalar yoqildi';pushTest(true)}}}
+ catch(e){U.err='Bildirishnomani yoqib bo’lmadi: '+(e.message||e)}
+ PUSH.busy=false;draw();U.ok=''}
+async function pushTest(quiet){const r=await sb.functions.invoke('push',{body:{test:true}});if(quiet)return;if(r.error||!(r.data&&r.data.sent)){U.err='Sinov xabari yetib bormadi. Bildirishnomalarni qayta yoqing';}else U.ok='Sinov xabari yuborildi';draw();U.ok=''}
+function pushCard(){
+ if(!U.me||!['waiter','chef','bar'].includes(U.view)||PUSH.hide)return '';
+ if(PUSH.ok&&Notification.permission==='granted'&&PUSH.on)return '';
+ const x=`<button class="b s" onclick="PUSH.hide=true;try{sessionStorage.setItem('kafe_push_hide','1')}catch(e){};draw()" aria-label="Yopish">✕</button>`;
+ if(!PUSH.ok)return isIOS&&!standalone()?`<div class="c" style="display:flex;gap:10px;align-items:center"><div style="flex:1">🔔 <b>Bildirishnomalar uchun</b> ilovani bosh ekranga qo’shing: Safari’da <b>Ulashish ⬆︎ → “Bosh ekranga qo’shish”</b>, so’ng ikonkadan oching.</div>${x}</div>`:'';
+ if(Notification.permission==='denied')return `<div class="c" style="display:flex;gap:10px;align-items:center"><div style="flex:1">🔕 Bildirishnomalar taqiqlangan. Brauzer sozlamalarida shu sayt uchun ruxsat bering.</div>${x}</div>`;
+ return `<div class="c" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px">🔔 <b>Ilova yopiq bo’lsa ham</b> yangi va tayyor buyurtmalar haqida xabar olish uchun bildirishnomalarni yoqing.</div><button class="b p s" ${PUSH.busy?'disabled':''} onclick="pushEnable()">${PUSH.busy?'Yoqilmoqda…':'Yoqish'}</button>${x}</div>`}
 // --- Ekranga o'rnatish (PWA) ---
 let deferredPrompt=null;
 const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
