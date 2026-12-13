@@ -41,7 +41,7 @@ h2{font-size:16px;font-weight:700;margin:22px 0 10px;letter-spacing:-.005em}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:var(--sh)}
 .mu{color:var(--mu);font-size:13px}
-.r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.r+.r{border-top:1px solid var(--bd)}
+.r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}.r+.r{border-top:1px solid var(--bd)}
 .k{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .off{opacity:.5;text-decoration:line-through}.sp{display:flex;gap:6px}.f{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .in{width:84px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;min-height:40px}
@@ -92,11 +92,32 @@ body.hascart .w{padding-bottom:96px}
 .dr>b{display:block;padding:4px 6px 8px;font-size:17px}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat .big{grid-column:1/-1}.stat .big .k{font-size:32px}
 .cl{cursor:pointer}.cl:hover{border-color:var(--ac)}
+.bgph{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat;opacity:0;transition:opacity .6s ease}
+body.photo .bgph{opacity:1}
+.bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(238,241,243,.72) 0,rgba(238,241,243,.9) 260px,rgba(238,241,243,.95) 100%)}
+body.login .bgph::after{background:linear-gradient(180deg,rgba(15,26,38,.15),rgba(15,26,38,.55) 70%,rgba(15,26,38,.75))}
+@media(prefers-color-scheme:dark){.bgph::after{background:linear-gradient(180deg,rgba(15,26,38,.7) 0,rgba(15,26,38,.9) 260px,rgba(15,26,38,.95) 100%)}}
+body.photo .hdr{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+@media(prefers-color-scheme:dark){body.photo .hdr{background:rgba(23,37,53,.82)}}
+body.login .hdr{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.login.photo .brand{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+body.login.photo .brand span{display:inline}
+body.photo .w>#v>h2,body.photo #v>h2{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+@media(prefers-color-scheme:dark){body.photo #v>h2{text-shadow:none}}
+.glass{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-color:rgba(255,255,255,.6);box-shadow:0 20px 50px rgba(15,26,38,.35);padding:22px}
+@media(prefers-color-scheme:dark){.glass{background:rgba(23,37,53,.88);border-color:rgba(255,255,255,.08)}}
+.glass h2{font-size:22px;margin:2px 0 16px}
+.welcome{color:var(--ok);font-weight:500}
+.credit{text-align:center;color:rgba(255,255,255,.75);font-size:12px;margin-top:14px}
+.bgprev{height:150px;border-radius:12px;background:var(--bg) center/cover;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd)}
+.xr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);font-size:13px;cursor:pointer}
+.chip input{margin:0}.chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
 .range{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .range .in{width:auto}
 @media(max-width:520px){.brand span{display:none}.k{font-size:22px}}
 </style></head>
-<body><header class="hdr"><div class="hdr-in"><h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13h16v6a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="#1F4FA3"/><path d="M23 15h2.5a3 3 0 0 1 0 6H22" fill="none" stroke="#1F4FA3" stroke-width="2.2"/><path d="M7 16 3 13.5" stroke="#1F4FA3" stroke-width="2.4" stroke-linecap="round"/><rect x="11" y="9" width="8" height="3" rx="1.5" fill="#138F8B"/><circle cx="15" cy="7.5" r="1.6" fill="#138F8B"/><path d="M10 19.5q5.5 2.5 11 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></svg><span>Kafe boshqaruvi</span></h1><div class="roles" id="top"></div></div><div class="band"></div></header><div class="w"><div id="inst"></div><div id="v"><p class="mu" style="text-align:center;margin-top:40px">⏳ Yuklanmoqda…</p></div></div><div id="drw"></div>
+<body><div class="bgph" id="bgph" aria-hidden="true"></div><header class="hdr"><div class="hdr-in"><h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 13h16v6a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="#1F4FA3"/><path d="M23 15h2.5a3 3 0 0 1 0 6H22" fill="none" stroke="#1F4FA3" stroke-width="2.2"/><path d="M7 16 3 13.5" stroke="#1F4FA3" stroke-width="2.4" stroke-linecap="round"/><rect x="11" y="9" width="8" height="3" rx="1.5" fill="#138F8B"/><circle cx="15" cy="7.5" r="1.6" fill="#138F8B"/><path d="M10 19.5q5.5 2.5 11 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></svg><span>Kafe boshqaruvi</span></h1><div class="roles" id="top"></div></div><div class="band"></div></header><div class="w"><div id="inst"></div><div id="v"><p class="mu" style="text-align:center;margin-top:40px">⏳ Yuklanmoqda…</p></div></div><div id="drw"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script>
 const SUPABASE_URL='https://brkvpjtqoodqaslqsrcd.supabase.co',SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJya3ZwanRxb29kcWFzbHFzcmNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NTQyNzQsImV4cCI6MjExMjUzMDI3NH0.9YNGpPWyjFufiCbGRn6BtTTxbq5XLg7c1mgNNuEYZiA';
@@ -107,6 +128,14 @@ const D={halls:[],tables:[],cats:[],items:[],cards:[],set:{service_on:true,servi
 const U={me:null,view:null,drawer:false,table:null,cat:null,cart:{},cont:1,payFor:null,err:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF_BG='https://images.unsplash.com/photo-1671048116810-6f885b2b35a5?w=1400&q=60&fm=webp&fit=crop';
+let curBg=null;
+function applyBg(){let u=null;try{u=localStorage.getItem('kafe_bg')}catch(e){}
+ if(D.set&&D.set.id){u=D.set.bg_url||'';try{localStorage.setItem('kafe_bg',u)}catch(e){}}
+ const url=u==='none'?'':(u||DEF_BG);if(url===curBg)return;curBg=url;
+ const el=document.getElementById('bgph');if(!el)return;
+ if(!url){el.style.backgroundImage='';document.body.classList.remove('photo');return}
+ const im=new Image();im.onload=()=>{el.style.backgroundImage='url("'+url.replace(/"/g,'%22')+'")';document.body.classList.add('photo')};im.src=url}
 const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' so’m';
 const num=v=>{const x=parseFloat(String(v).replace(/[\s\u00a0]/g,'').replace(',','.'));return x>0?Math.round(x*1000)/1000:0};
 const lbl={new:'Yangi',cooking:'Tayyorlanmoqda',ready:'Tayyor',served:'Berildi'};
@@ -368,8 +397,19 @@ function adminMenu(){
  D.cats.forEach(c=>{const n=D.items.filter(m=>m.category_id===c.id).length,nd=c.dest==='kitchen'?'bar':'kitchen';
   h+=`<div class="r"><span class="sp"><input class="in nm" value="${esc(c.name)}" onchange="renRow('categories',${c.id},this.value)"><span class="mu" style="align-self:center">${n} ta · ${c.dest==='kitchen'?'oshxonaga':'barga'}</span></span><span class="sp"><button class="b s" onclick="cfg(sb.from('categories').update({dest:'${nd}'}).eq('id',${c.id}))">${c.dest==='kitchen'?'Oshxona':'Bar'}</button><button class="b s" ${n?'disabled':''} onclick="cfg(sb.from('categories').delete().eq('id',${c.id}))">O’chirish</button></span></div>`});
  return h+`<div class="f"><input class="in w" id="cn" placeholder="Yangi bo’lim nomi"><select class="in" id="ck"><option value="kitchen">Oshxonaga</option><option value="bar">Barga</option></select><button class="b p s" onclick="addRow('categories',{name:$('cn').value.trim(),dest:$('ck').value})">Qo’shish</button></div></div>`}
+async function uploadBg(inp){const f=inp.files&&inp.files[0];if(!f)return;U.ok='Rasm yuklanmoqda…';draw();
+ try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)});
+  const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+  const path='bg-'+Date.now()+'.jpg';const up=await sb.storage.from('media').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+  const url=sb.storage.from('media').getPublicUrl(path).data.publicUrl;U.ok='';await setSet({bg_url:url})}
+ catch(e){U.ok='';fail(e)}}
+function bgCard(){const S=D.set,u=S.bg_url,cur=u==='none'?'':(u||DEF_BG);
+ return `<h2>🖼 Fon rasmi</h2><div class="c"><div class="bgprev" style="${cur?`background-image:url('${esc(cur)}')`:''}">${cur?'':'<span class="mu">Fonsiz</span>'}</div>
+ <p class="mu">O’z kafengiz, taomlaringiz yoki oshxonangiz rasmini qo’ying: u hamma xodimlarda fon bo’lib ko’rinadi. Rasm avtomatik kichraytiriladi.</p>
+ <div class="f"><label class="b p" style="display:inline-flex;align-items:center">📷 Rasm tanlash<input type="file" accept="image/*" style="display:none" onchange="uploadBg(this)"></label>${u?`<button class="b" onclick="setSet({bg_url:null})">Standart rasm</button>`:''}${u!=='none'?`<button class="b" onclick="setSet({bg_url:'none'})">Fonsiz</button>`:''}</div></div>`}
 function adminSettings(){const S=D.set;
- return `<h2>⚙️ Sozlamalar</h2><div class="c"><div class="r"><b>Xizmat haqi (usluga)</b><button class="b s ${S.service_on?'p':''}" onclick="setSet({service_on:${!S.service_on}})">${S.service_on?'Yoqilgan':'O’chirilgan'}</button></div>
+ return bgCard()+`<h2>⚙️ Sozlamalar</h2><div class="c"><div class="r"><b>Xizmat haqi (usluga)</b><button class="b s ${S.service_on?'p':''}" onclick="setSet({service_on:${!S.service_on}})">${S.service_on?'Yoqilgan':'O’chirilgan'}</button></div>
  <div class="r"><span>Foiz</span><span><input class="in" inputmode="decimal" value="${S.service_pct}" onchange="setSet({service_pct:Math.min(100,num(this.value))})"> %</span></div>
  <div class="r"><span>Saboy idish narxi</span><span><input class="in" inputmode="numeric" value="${S.container_price}" onchange="setSet({container_price:Math.round(num(this.value))})"> so’m</span></div></div>
  <h2>Kartalar</h2><div class="c">${D.cards.map(c=>`<div class="r"><input class="in w" style="width:200px" value="${esc(c.name)}" onchange="renRow('cards',${c.id},this.value)"><button class="b s" onclick="cfg(sb.from('cards').delete().eq('id',${c.id}))">O’chirish</button></div>`).join('')}<div class="f"><input class="in w" id="cdn" placeholder="Yangi karta nomi"><button class="b p s" onclick="addRow('cards',{name:$('cdn').value.trim()})">Qo’shish</button></div></div>`}
@@ -379,6 +419,7 @@ const addRow=(t,r)=>{if(r.name)cfg(sb.from(t).insert(r))};
 const renRow=(t,id,v)=>{v=v.trim();if(v)cfg(sb.from(t).update({name:v}).eq('id',id));else draw()};
 const setUnit=(id,u)=>{const m=D.items.find(x=>x.id===id);const p={unit:u};if(u==='drink'&&!Number(m&&m.price_glass))p.price_glass=null;cfg(sb.from('menu_items').update(p).eq('id',id)).then(()=>{if(u==='drink'&&!Number(m&&m.price_glass)){U.ok='“'+(m?m.name:'')+'” ichimlik bo’ldi: endi 🥛 stakan narxini ham kiriting';draw();U.ok=''}})};
 const setPrice=(id,v,f='price')=>{const p=Math.round(num(v));if(p>0)cfg(sb.from('menu_items').update({[f]:p}).eq('id',id));else draw()};
+function togExtra(id,r,on){const u=D.staff.find(x=>x.id===id);if(!u)return;let ex=(u.extra_roles||[]).filter(x=>x!==r&&x!==u.role);if(on)ex.push(r);cfg(sb.from('profiles').update({extra_roles:ex}).eq('id',id))}
 const renStaff=(id,v)=>{v=v.trim();if(!v||v.length>60)return draw();cfg(sb.from('profiles').update({name:v}).eq('id',id)).then(async()=>{if(id===U.me.id){U.me.name=v;draw()}})};
 async function staffCall(body){
  if(body.action==='delete'&&!confirm('Xodim butunlay o’chirilsinmi?'))return;
@@ -410,8 +451,8 @@ function adminHalls(){
 function adminStaff(){
  let h='';
  h+=`<h2>👥 Xodimlar va kirish <span class="mu">(${D.staff.length} ta)</span></h2><div class="c">`;
- D.staff.forEach(u=>{const me=u.id===U.me.id;h+=`<div class="r"><div><input class="in nm ${u.active?'':'off'}" value="${esc(u.name)}" onchange="renStaff('${u.id}',this.value)"> ${me?`<span class="tag">${R[u.role]}</span>`:`<select class="in" onchange="staffCall({action:'role',id:'${u.id}',role:this.value})">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}<div class="mu">login: ${esc(u.login)}</div></div><span class="sp"><input class="in w" placeholder="Yangi parol" onchange="staffCall({action:'password',id:'${u.id}',password:this.value})"><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'active',id:'${u.id}',active:${!u.active}})">${u.active?'Faol':'O’chirilgan'}</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'delete',id:'${u.id}'})">✕</button></span></div>`});
- return h+`<div class="f"><input class="in w" id="sn" placeholder="Ism"><input class="in" id="sl" placeholder="Login" autocapitalize="none"><input class="in" id="sp" placeholder="Parol (6+)"><select class="in" id="sr">${Object.entries(R).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="b p s" onclick="staffCall({action:'create',name:$('sn').value,login:$('sl').value,password:$('sp').value,role:$('sr').value})">Qo’shish</button></div></div>`}
+ D.staff.forEach(u=>{const me=u.id===U.me.id;h+=`<div class="r"><div><input class="in nm ${u.active?'':'off'}" value="${esc(u.name)}" onchange="renStaff('${u.id}',this.value)"> ${me?`<span class="tag">${R[u.role]}</span>`:`<select class="in" onchange="staffCall({action:'role',id:'${u.id}',role:this.value})">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}<div class="mu">login: ${esc(u.login)}</div>${u.role==='admin'?'':`<div class="xr"><span class="mu">Qo’shimcha rol:</span>${['waiter','chef','bar','cashier'].filter(r=>r!==u.role).map(r=>`<label class="chip ${(u.extra_roles||[]).includes(r)?'on':''}"><input type="checkbox" ${(u.extra_roles||[]).includes(r)?'checked':''} onchange="togExtra('${u.id}','${r}',this.checked)">${R[r]}</label>`).join('')}</div>`}</div><span class="sp"><input class="in w" placeholder="Yangi parol" onchange="staffCall({action:'password',id:'${u.id}',password:this.value})"><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'active',id:'${u.id}',active:${!u.active}})">${u.active?'Faol':'O’chirilgan'}</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'delete',id:'${u.id}'})">✕</button></span></div>`});
+ return h+`<div class="f"><input class="in w" id="sn" placeholder="Ism"><input class="in" id="sl" placeholder="Login" autocapitalize="none"><input class="in" id="sp" placeholder="Parol (6+)"><select class="in" id="sr">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k==='waiter'?'selected':''}>${v}</option>`).join('')}</select><button class="b p s" onclick="staffCall({action:'create',name:$('sn').value,login:$('sl').value,password:$('sp').value,role:$('sr').value})">Qo’shish</button></div></div>`}
 const VIEWS={stats:['📊 Statistika',adminStats],menu:['🍽 Menyu',adminMenu],halls:['🏛 Zal va stollar',adminHalls],staff:['👥 Xodimlar',adminStaff],settings:['⚙️ Sozlamalar',adminSettings],
  waiter:['🧑‍💼 Ofitsiant',waiter],chef:['👨‍🍳 Oshpaz',()=>kitchen('kitchen')],bar:['🍹 Barmen',()=>kitchen('bar')],cashier:['💵 Kassir',cashier],checks:['🧾 Cheklar',checksView]};
 const navBtn=k=>`<button class="b ${U.view===k?'p':''}" onclick="go('${k}')">${VIEWS[k][0]}</button>`;
@@ -458,13 +499,15 @@ function applyChange(t,p){
  }
  drawSoon()}
 function draw(){
+ applyBg();document.body.classList.toggle('login',!U.me);
  if(!configured){$('top').innerHTML='';$('v').innerHTML='<div class="c"><b>Sozlash kerak</b><p class="mu">index.html ichidagi SUPABASE_URL va SUPABASE_KEY ni o’z loyihangiz qiymatlari bilan almashtiring.</p></div>';return}
  if(!U.me&&U.setup){$('top').innerHTML='';$('v').innerHTML=setupView();return}
  if(!U.me){$('top').innerHTML='';$('drw').innerHTML='';
-  $('v').innerHTML=`<div class="c" style="max-width:360px;margin:30px auto"><h2 style="margin-top:0">Tizimga kirish</h2><input class="in" style="width:100%;margin-bottom:8px" id="lg" placeholder="Login" autocapitalize="none" autocomplete="username"><input class="in" style="width:100%;margin-bottom:8px" id="ps" type="password" placeholder="Parol" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" onclick="login()">Kirish</button></div>`;return}
- const isA=U.me.role==='admin';if(!U.view)U.view=isA?'stats':U.me.role;
- setHTML($('top'),`${isA?'<button onclick="U.drawer=true;draw()" aria-label="Menyu">☰</button>':''}<span style="align-self:center;flex:1;min-width:0;line-height:1.2">${isA&&VIEWS[U.view]?`<b>${VIEWS[U.view][0]}</b><br><span class="mu">${esc(U.me.name)}</span>`:`<b>${esc(U.me.name)}</b><br><span class="mu">${R[U.me.role]}</span>`}</span><button onclick="logout()">Chiqish</button>`);
- setHTML($('drw'),isA&&U.drawer?`<div class="dr-bg" onclick="U.drawer=false;draw()"></div><nav class="dr" aria-label="Menyu"><b>${esc(U.me.name)}</b><div class="sec">Boshqaruv</div>${['stats','menu','halls','staff','settings'].map(navBtn).join('')}<div class="sec">Rollarga o’tish</div>${['waiter','chef','bar','cashier'].map(navBtn).join('')}<div class="sec">&nbsp;</div><button class="b" onclick="logout()">🚪 Chiqish</button></nav>`:'');
+  $('v').innerHTML=`<div class="c glass" style="max-width:380px;margin:8vh auto 0"><div class="welcome">Xush kelibsiz</div><h2 style="margin-top:2px">Ish joyingizga kiring</h2><input class="in" style="width:100%;margin-bottom:8px" id="lg" placeholder="Login" autocapitalize="none" autocomplete="username"><input class="in" style="width:100%;margin-bottom:8px" id="ps" type="password" placeholder="Parol" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" onclick="login()">Kirish</button></div>${curBg===DEF_BG?'<p class="credit">Foto: Otabek Xatipov / Unsplash</p>':''}`;return}
+ const isA=U.me.role==='admin',myR=isA?['waiter','chef','bar','cashier']:[U.me.role,...(U.me.extra_roles||[]).filter(r=>r!==U.me.role)],multi=isA||myR.length>1;
+ if(!U.view||(!isA&&!myR.includes(U.view)))U.view=isA?'stats':U.me.role;
+ setHTML($('top'),`${multi?'<button onclick="U.drawer=true;draw()" aria-label="Menyu">☰</button>':''}<span style="align-self:center;flex:1;min-width:0;line-height:1.2">${multi&&VIEWS[U.view]?`<b>${VIEWS[U.view][0]}</b><br><span class="mu">${esc(U.me.name)}</span>`:`<b>${esc(U.me.name)}</b><br><span class="mu">${R[U.me.role]}</span>`}</span><button onclick="logout()">Chiqish</button>`);
+ setHTML($('drw'),multi&&U.drawer?`<div class="dr-bg" onclick="U.drawer=false;draw()"></div><nav class="dr" aria-label="Menyu"><b>${esc(U.me.name)}</b>${isA?`<div class="sec">Boshqaruv</div>${['stats','menu','halls','staff','settings'].map(navBtn).join('')}`:''}<div class="sec">${isA?'Rollarga o’tish':'Mening rollarim'}</div>${myR.map(navBtn).join('')}<div class="sec">&nbsp;</div><button class="b" onclick="logout()">🚪 Chiqish</button></nav>`:'');
  const okb=U.ok?`<div class="c" style="color:var(--ok)">✓ ${esc(U.ok)}</div>`:'';
  const bar=okb+(U.err?`<div class="c err" onclick="U.err='';draw()">⚠ ${esc(U.err)} <span class="mu">(yopish uchun bosing)</span></div>`:'');
  setHTML($('v'),bar+(VIEWS[U.view]||VIEWS[U.me.role]||VIEWS.stats)[1]());
