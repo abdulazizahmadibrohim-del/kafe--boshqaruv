@@ -184,12 +184,27 @@ function live(){
  setInterval(()=>{if(document.visibilityState==='visible')refresh()},300000);
  setInterval(()=>{if(document.visibilityState==='visible')drawSoon()},60000);
 }
+const CYR={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya','ў':'o','қ':'q','ғ':'g','ҳ':'h'};
+function normLogin(v){return String(v||'').toLowerCase().replace(/[\s\u00a0\u200b]+/g,'').replace(/[а-яёўқғҳ]/g,c=>CYR[c]??c)}
 async function login(){
- const l=$('lg').value.trim().toLowerCase();
- const r=await sb.auth.signInWithPassword({email:l+'@kafe.local',password:$('ps').value});
- if(r.error){U.err='Login yoki parol noto’g’ri';return draw()}
- await start();
+ const l=normLogin($('lg').value),pw=$('ps').value,pt=pw.trim();
+ U.lg=$('lg').value;
+ if(!l||!pw){U.err='Login va parolni kiriting';return draw()}
+ U.busy=true;U.err='';draw();
+ let r=await sb.auth.signInWithPassword({email:l+'@kafe.local',password:pw});
+ if(r.error&&pt!==pw&&pt)r=await sb.auth.signInWithPassword({email:l+'@kafe.local',password:pt});
+ U.busy=false;
+ if(r.error){
+  const net=!navigator.onLine||/fetch|network|failed/i.test(r.error.message||'');
+  if(net){U.err='Internet aloqasi yo’q. Tarmoqni tekshirib qayta urinib ko’ring';return draw()}
+  if(/rate|too many/i.test(r.error.message||'')){U.err='Juda ko’p urinish. 1–2 daqiqa kutib qayta kiring';return draw()}
+  const c=await sb.rpc('login_check',{p_login:l}).then(x=>x.data).catch(()=>null);
+  U.err=c==='none'?'“'+l+'” degan login yo’q. Loginni admin bergan ko’rinishda yozing (ism emas)':c==='off'?'Bu xodim o’chirilgan. Admin bilan bog’laning':'Parol noto’g’ri. Katta-kichik harf va klaviatura tilini tekshiring (👁 tugmasi bilan ko’rish mumkin)';
+  return draw()
+ }
+ U.lg='';await start();
 }
+function togPw(b){const i=$('ps');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁':'🙈'}
 async function start(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){U.me=null;draw();sb.functions.invoke('staff',{body:{action:'status'}}).then(st=>{const ns=!!(st.data&&st.data.needsSetup);if(ns!==!!U.setup&&!U.me){U.setup=ns;draw()}});return}
@@ -421,12 +436,13 @@ const setUnit=(id,u)=>{const m=D.items.find(x=>x.id===id);const p={unit:u};if(u=
 const setPrice=(id,v,f='price')=>{const p=Math.round(num(v));if(p>0)cfg(sb.from('menu_items').update({[f]:p}).eq('id',id));else draw()};
 function togExtra(id,r,on){const u=D.staff.find(x=>x.id===id);if(!u)return;let ex=(u.extra_roles||[]).filter(x=>x!==r&&x!==u.role);if(on)ex.push(r);cfg(sb.from('profiles').update({extra_roles:ex}).eq('id',id))}
 const renStaff=(id,v)=>{v=v.trim();if(!v||v.length>60)return draw();cfg(sb.from('profiles').update({name:v}).eq('id',id)).then(async()=>{if(id===U.me.id){U.me.name=v;draw()}})};
+function setPw(id){const i=$('np_'+id),v=i.value;const u=D.staff.find(x=>x.id===id);if(!v)return;if(v.trim()!==v){alert('Parol boshida yoki oxirida bo’sh joy bor');return}if(v.length<6){alert('Parol kamida 6 belgi bo’lsin');return}if(!confirm((u?u.name+' ('+u.login+')':'Xodim')+' uchun yangi parol: '+v+'\nSaqlansinmi?'))return;i.value='';staffCall({action:'password',id,password:v})}
 async function staffCall(body){
  if(body.action==='delete'&&!confirm('Xodim butunlay o’chirilsinmi?'))return;
  await sb.auth.refreshSession().catch(()=>{});
  const r=await sb.functions.invoke('staff',{body});
  if(r.error)return fail({message:await errMsg(r.error)});
- U.err='';if(body.action==='create')U.ok='Xodim qo’shildi: '+String(body.login).toLowerCase();
+ U.err='';if(body.action==='create')U.ok='Xodim qo’shildi: '+String(body.login).toLowerCase();if(body.action==='password')U.ok='Parol yangilandi';
  await loadCfg();draw();U.ok='';
 }
 async function setup(){
@@ -451,8 +467,8 @@ function adminHalls(){
 function adminStaff(){
  let h='';
  h+=`<h2>👥 Xodimlar va kirish <span class="mu">(${D.staff.length} ta)</span></h2><div class="c">`;
- D.staff.forEach(u=>{const me=u.id===U.me.id;h+=`<div class="r"><div><input class="in nm ${u.active?'':'off'}" value="${esc(u.name)}" onchange="renStaff('${u.id}',this.value)"> ${me?`<span class="tag">${R[u.role]}</span>`:`<select class="in" onchange="staffCall({action:'role',id:'${u.id}',role:this.value})">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}<div class="mu">login: ${esc(u.login)}</div>${u.role==='admin'?'':`<div class="xr"><span class="mu">Qo’shimcha rol:</span>${['waiter','chef','bar','cashier'].filter(r=>r!==u.role).map(r=>`<label class="chip ${(u.extra_roles||[]).includes(r)?'on':''}"><input type="checkbox" ${(u.extra_roles||[]).includes(r)?'checked':''} onchange="togExtra('${u.id}','${r}',this.checked)">${R[r]}</label>`).join('')}</div>`}</div><span class="sp"><input class="in w" placeholder="Yangi parol" onchange="staffCall({action:'password',id:'${u.id}',password:this.value})"><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'active',id:'${u.id}',active:${!u.active}})">${u.active?'Faol':'O’chirilgan'}</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'delete',id:'${u.id}'})">✕</button></span></div>`});
- return h+`<div class="f"><input class="in w" id="sn" placeholder="Ism"><input class="in" id="sl" placeholder="Login" autocapitalize="none"><input class="in" id="sp" placeholder="Parol (6+)"><select class="in" id="sr">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k==='waiter'?'selected':''}>${v}</option>`).join('')}</select><button class="b p s" onclick="staffCall({action:'create',name:$('sn').value,login:$('sl').value,password:$('sp').value,role:$('sr').value})">Qo’shish</button></div></div>`}
+ D.staff.forEach(u=>{const me=u.id===U.me.id;h+=`<div class="r"><div><input class="in nm ${u.active?'':'off'}" value="${esc(u.name)}" onchange="renStaff('${u.id}',this.value)"> ${me?`<span class="tag">${R[u.role]}</span>`:`<select class="in" onchange="staffCall({action:'role',id:'${u.id}',role:this.value})">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select>`}<div class="mu">login: ${esc(u.login)}</div>${u.role==='admin'?'':`<div class="xr"><span class="mu">Qo’shimcha rol:</span>${['waiter','chef','bar','cashier'].filter(r=>r!==u.role).map(r=>`<label class="chip ${(u.extra_roles||[]).includes(r)?'on':''}"><input type="checkbox" ${(u.extra_roles||[]).includes(r)?'checked':''} onchange="togExtra('${u.id}','${r}',this.checked)">${R[r]}</label>`).join('')}</div>`}</div><span class="sp" style="flex-wrap:wrap;width:100%"><input class="in w" id="np_${u.id}" placeholder="Yangi parol" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true"><button class="b s" onclick="setPw('${u.id}')">Saqlash</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'active',id:'${u.id}',active:${!u.active}})">${u.active?'Faol':'O’chirilgan'}</button><button class="b s" ${me?'disabled':''} onclick="staffCall({action:'delete',id:'${u.id}'})">✕</button></span></div>`});
+ return h+`<div class="f"><input class="in w" id="sn" placeholder="Ism"><input class="in" id="sl" placeholder="Login" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><input class="in" id="sp" placeholder="Parol (6+)" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"><select class="in" id="sr">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${k==='waiter'?'selected':''}>${v}</option>`).join('')}</select><button class="b p s" onclick="staffCall({action:'create',name:$('sn').value.trim(),login:normLogin($('sl').value),password:$('sp').value.trim(),role:$('sr').value})">Qo’shish</button></div></div>`}
 const VIEWS={stats:['📊 Statistika',adminStats],menu:['🍽 Menyu',adminMenu],halls:['🏛 Zal va stollar',adminHalls],staff:['👥 Xodimlar',adminStaff],settings:['⚙️ Sozlamalar',adminSettings],
  waiter:['🧑‍💼 Ofitsiant',waiter],chef:['👨‍🍳 Oshpaz',()=>kitchen('kitchen')],bar:['🍹 Barmen',()=>kitchen('bar')],cashier:['💵 Kassir',cashier],checks:['🧾 Cheklar',checksView]};
 const navBtn=k=>`<button class="b ${U.view===k?'p':''}" onclick="go('${k}')">${VIEWS[k][0]}</button>`;
@@ -503,7 +519,7 @@ function draw(){
  if(!configured){$('top').innerHTML='';$('v').innerHTML='<div class="c"><b>Sozlash kerak</b><p class="mu">index.html ichidagi SUPABASE_URL va SUPABASE_KEY ni o’z loyihangiz qiymatlari bilan almashtiring.</p></div>';return}
  if(!U.me&&U.setup){$('top').innerHTML='';$('v').innerHTML=setupView();return}
  if(!U.me){$('top').innerHTML='';$('drw').innerHTML='';
-  $('v').innerHTML=`<div class="c glass" style="max-width:380px;margin:8vh auto 0"><div class="welcome">Xush kelibsiz</div><h2 style="margin-top:2px">Ish joyingizga kiring</h2><input class="in" style="width:100%;margin-bottom:8px" id="lg" placeholder="Login" autocapitalize="none" autocomplete="username"><input class="in" style="width:100%;margin-bottom:8px" id="ps" type="password" placeholder="Parol" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" onclick="login()">Kirish</button></div>${curBg===DEF_BG?'<p class="credit">Foto: Otabek Xatipov / Unsplash</p>':''}`;return}
+  $('v').innerHTML=`<div class="c glass" style="max-width:380px;margin:8vh auto 0"><div class="welcome">Xush kelibsiz</div><h2 style="margin-top:2px">Ish joyingizga kiring</h2><input class="in" style="width:100%;margin-bottom:8px" id="lg" placeholder="Login (masalan: ofitsant)" value="${esc(U.lg||'')}" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" onkeydown="if(event.key==='Enter')$('ps').focus()"><div style="position:relative;margin-bottom:8px"><input class="in" style="width:100%;padding-right:46px" id="ps" type="password" placeholder="Parol" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button type="button" aria-label="Parolni ko’rsatish" onclick="togPw(this)" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;padding:6px 8px;cursor:pointer">👁</button></div><div class="err">${esc(U.err)}</div><button class="b p" style="width:100%" ${U.busy?'disabled':''} onclick="login()">${U.busy?'Tekshirilmoqda…':'Kirish'}</button></div>${curBg===DEF_BG?'<p class="credit">Foto: Otabek Xatipov / Unsplash</p>':''}`;return}
  const isA=U.me.role==='admin',myR=isA?['waiter','chef','bar','cashier']:[U.me.role,...(U.me.extra_roles||[]).filter(r=>r!==U.me.role)],multi=isA||myR.length>1;
  if(!U.view||(!isA&&!myR.includes(U.view)))U.view=isA?'stats':U.me.role;
  setHTML($('top'),`${multi?'<button onclick="U.drawer=true;draw()" aria-label="Menyu">☰</button>':''}<span style="align-self:center;flex:1;min-width:0;line-height:1.2">${multi&&VIEWS[U.view]?`<b>${VIEWS[U.view][0]}</b><br><span class="mu">${esc(U.me.name)}</span>`:`<b>${esc(U.me.name)}</b><br><span class="mu">${R[U.me.role]}</span>`}</span><button onclick="logout()">Chiqish</button>`);
