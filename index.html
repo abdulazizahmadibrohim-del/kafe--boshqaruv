@@ -150,7 +150,9 @@ const base=o=>o.paid_at?tot(o)+Number(o.service_fee||0)+Number(o.container_fee||
 const grand=o=>base(o)+Number(o.adjust||0);
 const tn=id=>esc((D.tables.find(t=>t.id===id)||{}).name);
 const lab=o=>o.is_takeaway?'Saboy #'+o.id:'Stol '+tn(o.table_id);
-const qt=i=>{const q=String(Number(i.qty)).replace('.',',');return i.unit==='kg'?q+' kg':q+'×'};
+const kgv=q=>Math.round(Number(q)*1000)/1000;
+const byMoney=(sum,price)=>{const a=num(sum),p=Number(price);return a>0&&p>0?Math.round(a/p*1e6)/1e6:0};
+const qt=i=>{const q=String(i.unit==='kg'?kgv(i.qty):Number(i.qty)).replace('.',',');return i.unit==='kg'?q+' kg':q+'×'};
 const mins=t=>Math.max(0,Math.floor((Date.now()-new Date(t))/60000));
 const ago=t=>{const m=mins(t);return m<60?m+' daq':Math.floor(m/60)+' soat '+(m%60)+' daq'};
 const hm=t=>t?new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
@@ -222,7 +224,7 @@ async function upd(table,patch,id){const x=(table==='orders'?D.orders:D.oi).find
  const r=await sb.from(table).update(patch).eq('id',id);if(r.error){fail(r.error);refresh()}else drawSoon()}
 const st=(id,s)=>upd('order_items',{status:s},id);
 const stepOf=i=>{if(i.unit==='kg')return 0.5;const m=D.items.find(m=>m.name===i.item_name);return m&&m.half?0.5:1};
-function setQty(id,q,both){const i=D.oi.find(x=>x.id===id);if(!i)return;q=Math.round(Number(q)*1000)/1000;if(!(q>0))return delItem(id);upd('order_items',both?{qty:q,ordered_qty:q}:{qty:q},id)}
+function setQty(id,q,both,exact){const i=D.oi.find(x=>x.id===id);if(!i)return;q=exact?Number(q):Math.round(Number(q)*1000)/1000;if(!(q>0))return delItem(id);upd('order_items',both?{qty:q,ordered_qty:q}:{qty:q},id)}
 async function delItem(id){const i=D.oi.find(x=>x.id===id);if(!i||!confirm('“'+i.item_name+'” chekdan olib tashlansinmi?'))return;
  D.oi=D.oi.filter(x=>x.id!==id);const left=D.oi.some(x=>x.order_id===i.order_id);if(!left)D.orders=D.orders.filter(o=>o.id!==i.order_id);draw();
  const r=await sb.from('order_items').delete().eq('id',id);if(r.error){fail(r.error);return refresh()}
@@ -263,8 +265,8 @@ function checksView(){
   h+=receipt(o)+'';h=h.slice(0,-6)+`<div class="ln mu"><span>${o.pay_method==='card'?'💳 '+esc(c?c.name:'Karta'):o.pay_method==='cash'?'💵 Naqd':'To’lanmagan'}${o.paid_at?' · '+new Date(o.paid_at).toLocaleDateString('ru-RU'):''}</span></div>${o.status==='cancelled'?`<div class="ln" style="color:var(--ac)"><span>❌ Bekor qilingan ${new Date(o.cancelled_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${o.cancel_reason?' · '+esc(o.cancel_reason):''}${o.cancelled_by?' · '+esc((D.staff.find(u=>u.id===o.cancelled_by)||{}).name||''):''}</span></div><button class="b s" onclick="restoreOrder(${o.id})">↺ Tiklash</button>`:`<button class="b s" style="color:var(--ac)" onclick="voidOrder(${o.id})">❌ Chekni bekor qilish</button>`}</div>`});
  return h+'</div>'}
 function setTotal(oid,v){const o=D.orders.find(x=>x.id===oid);if(!o)return;const t=Math.round(num(v));if(!(t>=0)||String(v).trim()===''){return draw()}upd('orders',{adjust:t-base(o)},oid)}
-const qtyEd=(i,both)=>`<span class="q"><button class="m" onclick="setQty(${i.id},${Number(i.qty)}-${stepOf(i)},${both})">−</button>${i.unit==='kg'?`<input class="in" style="width:62px" inputmode="decimal" value="${i.qty}" onchange="setQty(${i.id},num(this.value),${both})">`:`<b>${String(Number(i.qty)).replace('.',',')}</b>`}<button class="m" onclick="setQty(${i.id},${Number(i.qty)}+${stepOf(i)},${both})">+</button><button class="m" title="Olib tashlash" onclick="delItem(${i.id})">✕</button></span>`;
-function rdy(id){const el=$('w_'+id),v=el?num(el.value):0;upd('order_items',v>0?{status:'ready',qty:v}:{status:'ready'},id)}
+const qtyEd=(i,both)=>`<span class="q"><button class="m" onclick="setQty(${i.id},${Number(i.qty)}-${stepOf(i)},${both})">−</button>${i.unit==='kg'?`<input class="in" style="width:70px" inputmode="decimal" value="${kgv(i.qty)}" onchange="setQty(${i.id},num(this.value),${both})" title="kg"><span class="mu" style="align-self:center">kg</span><input class="in" style="width:86px" inputmode="numeric" placeholder="so’m" value="${Math.round(i.price*i.qty)}" onchange="const q=byMoney(this.value,${Number(i.price)});if(q)setQty(${i.id},q,${both},1)" title="so’m">`:`<b>${String(Number(i.qty)).replace('.',',')}</b>`}<button class="m" onclick="setQty(${i.id},${Number(i.qty)}+${stepOf(i)},${both})">+</button><button class="m" title="Olib tashlash" onclick="delItem(${i.id})">✕</button></span>`;
+function rdy(id){const el=$('w_'+id),v=el?num(el.value):0,i=D.oi.find(x=>x.id===id);upd('order_items',v>0&&!(i&&v===kgv(i.qty))?{status:'ready',qty:v}:{status:'ready'},id)}
 const adjW=(id,v)=>{const x=num(v);if(x>0)upd('order_items',{qty:x},id)};
 const setCont=(id,v)=>upd('orders',{containers:Math.max(0,parseInt(v)||0)},id);
 function pay(id,m,cid){const o=D.orders.find(o=>o.id===id);U.payFor=null;
@@ -285,6 +287,7 @@ async function send(){
 const pick=t=>{U.table=t;U.cart={};U.cont=1;draw()};
 const add=(k,d)=>{const m=itemOf(k);if(!m)return;const step=m.unit==='kg'||(m.half&&!String(k).includes(':'))?0.5:1;U.cart[k]=Math.max(0,Math.round(((U.cart[k]||0)+d*step)*2)/2);draw()};
 const setW=(id,v)=>{U.cart[id]=num(v);draw()};
+const setSum=(id,v)=>{const m=itemOf(id);if(!m)return;U.cart[id]=byMoney(v,m.price);draw()};
 async function addItem(){
  const name=$('in_n').value.trim(),price=Math.round(num($('in_p').value)),unit=$('in_u').value,pg=Math.round(num($('in_p2').value));if(!name||!price)return;
  if(unit==='drink'&&!pg){U.err='Ichimlik uchun stakan narxini ham kiriting';return draw()}
@@ -300,7 +303,7 @@ function entry(){
  D.items.filter(m=>m.category_id===U.cat).forEach(m=>{const dis=m.available?'':'disabled';
   if(m.unit==='drink'){h+=`<div class="r ${m.available?'':'off'}"><div><b>${esc(m.name)}</b></div></div><div class="r sub ${m.available?'':'off'}"><div>🫖 Choynak<div class="mu">${fmt(m.price)}</div></div>${cnt(m.id+':c',dis)}</div>`;
    if(Number(m.price_glass)>0)h+=`<div class="r sub ${m.available?'':'off'}"><div>🥛 Stakan<div class="mu">${fmt(m.price_glass)}</div></div>${cnt(m.id+':s',dis)}</div>`;return}
-  h+=`<div class="r ${m.available?'':'off'}"><div>${esc(m.name)}<div class="mu">${fmt(m.price)}${m.unit==='kg'?' / kg':''}${m.half&&m.unit==='portion'?' · ½ dan':''}</div></div>${m.unit==='kg'?`<div class="q"><button class="m" ${dis} onclick="add('${m.id}',-1)">−</button><input class="in" type="text" inputmode="decimal" placeholder="0" value="${U.cart[m.id]||''}" onchange="setW('${m.id}',this.value)"> kg<button class="m" ${dis} onclick="add('${m.id}',1)">+</button></div>`:cnt(String(m.id),dis)}</div>`});
+  h+=`<div class="r ${m.available?'':'off'}"><div>${esc(m.name)}<div class="mu">${fmt(m.price)}${m.unit==='kg'?' / kg':''}${m.half&&m.unit==='portion'?' · ½ dan':''}</div></div>${m.unit==='kg'?`<div class="q"><button class="m" ${dis} onclick="add('${m.id}',-1)">−</button><input class="in" style="width:74px" type="text" inputmode="decimal" placeholder="0" value="${U.cart[m.id]?kgv(U.cart[m.id]):''}" onchange="setW('${m.id}',this.value)"> kg<button class="m" ${dis} onclick="add('${m.id}',1)">+</button><input class="in" style="width:92px" type="text" inputmode="numeric" placeholder="yoki so’m" value="${U.cart[m.id]?Math.round(U.cart[m.id]*m.price):''}" ${dis} onchange="setSum('${m.id}',this.value)"></div>`:cnt(String(m.id),dis)}</div>`});
  h+='</div>';
  if(take)h+=`<div class="c" style="margin-top:10px"><div class="r"><span>Idish soni <span class="mu">(${fmt(D.set.container_price)} / dona)</span></span><input class="in" inputmode="numeric" value="${U.cont}" onchange="U.cont=Math.max(0,parseInt(this.value)||0)"></div></div>`;
  const n=Object.values(U.cart).filter(x=>x>0).length;
@@ -311,7 +314,7 @@ function entry(){
 function receipt(o,opt={}){
  const list=its(o).filter(i=>!opt.dest||i.dest===opt.dest);
  let h=`<div class="rc" data-k="o${o.id}"><div class="hd"><b>${lab(o)}</b><div class="mu">#${o.id} · ${hm(o.created_at)}${o.status==='paid'?' · to’langan '+hm(o.paid_at):o.status==='cancelled'?' · bekor qilingan':' · ochiq'}</div></div>`;
- list.forEach(i=>{if(opt.act&&o.status==='open'){h+=`<div class="ln" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)} <span class="tag ${i.status}">${lbl[i.status]}</span>${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.ordered_qty).replace('.',',')})</span>`:''}</span><span class="sp" style="align-items:center"><span class="mu">${fmt(i.price*i.qty)}</span>${qtyEd(i,i.status==='new')}${i.status==='ready'?`<button class="b s p" onclick="st(${i.id},'served')">Berildi</button>`:''}</span></div>`;return}
+ list.forEach(i=>{if(opt.act&&o.status==='open'){h+=`<div class="ln" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)} <span class="tag ${i.status}">${lbl[i.status]}</span>${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.unit==="kg"?kgv(i.ordered_qty):Number(i.ordered_qty)).replace('.',',')})</span>`:''}</span><span class="sp" style="align-items:center"><span class="mu">${fmt(i.price*i.qty)}</span>${qtyEd(i,i.status==='new')}${i.status==='ready'?`<button class="b s p" onclick="st(${i.id},'served')">Berildi</button>`:''}</span></div>`;return}
   h+=`<div class="ln" data-k="i${i.id}"><span>${qt(i)} ${esc(i.item_name)}${opt.status!==false?` <span class="tag ${i.status}">${lbl[i.status]}</span>`:''}</span><span class="sp" style="align-items:center">${opt.noPrice?'':`<span>${fmt(i.price*i.qty)}</span>`}${opt.act&&i.status==='ready'?`<button class="b s p" onclick="st(${i.id},'served')">Berildi</button>`:''}</span></div>`});
  if(!opt.noPrice){
   const sf=o.status==='paid'?Number(o.service_fee||0):sfee(o),rf=o.status==='paid'?Number(o.room_fee||0):rfee(o),cf=o.status==='paid'?Number(o.container_fee||0):cfee(o);
@@ -342,7 +345,7 @@ function kitchen(dest){
   const l=its(o).filter(i=>i.dest===dest&&i.status!=='served');if(!l.length)return;n++;
   const old=Math.min(...l.map(i=>mins(o.created_at))),lv=old>=25?'l2':old>=15?'l1':'';
   h+=`<div class="c tk ${lv}" data-k="k${o.id}"><span class="age">⏱ ${ago(o.created_at)}</span><b>${lab(o)}</b> <span class="mu">#${o.id}</span>`;
-  l.forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><div><b>${qt(i)}</b> ${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)&&i.unit!=='kg'?` <span class="mu">(avval ${String(i.ordered_qty).replace('.',',')})</span>`:''}<div class="sp" style="align-items:center;margin-top:4px"><span class="tag ${i.status}">${lbl[i.status]}</span>${i.unit==='kg'&&i.status==='cooking'?'':qtyEd(i,i.status==='new')}</div></div>${i.status==='new'?`<button class="b s p" onclick="st(${i.id},'cooking')">Boshlash</button>`:i.status==='cooking'?`<span>${i.unit==='kg'?`<input class="in" id="w_${i.id}" inputmode="decimal" value="${i.qty}"> kg `:''}<button class="b s p" onclick="rdy(${i.id})">Tayyor</button></span>`:'<span class="mu">Ofitsiant kutmoqda</span>'}</div>`});
+  l.forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><div><b>${qt(i)}</b> ${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)&&i.unit!=='kg'?` <span class="mu">(avval ${String(i.unit==="kg"?kgv(i.ordered_qty):Number(i.ordered_qty)).replace('.',',')})</span>`:''}<div class="sp" style="align-items:center;margin-top:4px"><span class="tag ${i.status}">${lbl[i.status]}</span>${i.unit==='kg'&&i.status==='cooking'?'':qtyEd(i,i.status==='new')}</div></div>${i.status==='new'?`<button class="b s p" onclick="st(${i.id},'cooking')">Boshlash</button>`:i.status==='cooking'?`<span>${i.unit==='kg'?`<input class="in" id="w_${i.id}" inputmode="decimal" value="${kgv(i.qty)}"> kg `:''}<button class="b s p" onclick="rdy(${i.id})">Tayyor</button></span>`:'<span class="mu">Ofitsiant kutmoqda</span>'}</div>`});
   h+='</div>'});
  h+=(n?'':'<p class="mu">Hozircha buyurtma yo’q.</p>')+'</div>';
  const done=D.orders.filter(o=>its(o).some(i=>i.dest===dest&&(i.status==='ready'||i.status==='served'))).sort((a,b)=>b.id-a.id);
@@ -353,7 +356,7 @@ function cashier(){
  let h=U.table==='T'?entry():'<p><button class="b p" onclick="pick(\'T\')">+ Saboy buyurtma</button></p>';
  h+='<h2>Ochiq hisoblar</h2><div class="two">';
  D.orders.filter(o=>o.status==='open').forEach(o=>{h+=`<div class="c" data-k="c${o.id}"><b>${lab(o)}</b>`;
-  its(o).forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.ordered_qty).replace('.',',')})</span>`:''}<div class="mu">${fmt(i.price)}${i.unit==='kg'?' / kg':''} · ${fmt(i.price*i.qty)}</div></span>${qtyEd(i,i.status==='new')}</div>`});
+  its(o).forEach(i=>{h+=`<div class="r" data-k="i${i.id}" style="flex-wrap:wrap"><span>${esc(i.item_name)}${Number(i.ordered_qty)!==Number(i.qty)?` <span class="mu">(buyurtma ${String(i.unit==="kg"?kgv(i.ordered_qty):Number(i.ordered_qty)).replace('.',',')})</span>`:''}<div class="mu">${fmt(i.price)}${i.unit==='kg'?' / kg':''} · ${fmt(i.price*i.qty)}</div></span>${qtyEd(i,i.status==='new')}</div>`});
   h+=`<div class="r"><span>Taomlar</span><span>${fmt(tot(o))}</span></div>`;
   if(o.is_takeaway)h+=`<div class="r"><span>Idish <input class="in" inputmode="numeric" value="${o.containers}" onchange="setCont(${o.id},this.value)"> dona</span><span>${fmt(cfee(o))}</span></div>`;
   if(sfee(o))h+=`<div class="r"><span>Xizmat haqi (${D.set.service_pct}%)</span><span>${fmt(sfee(o))}</span></div>`;
